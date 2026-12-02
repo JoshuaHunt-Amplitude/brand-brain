@@ -1,0 +1,74 @@
+{
+  "$description": "Slot contract for the flyer. PREVIEW: a sample template the brand team hasn't approved yet. Event flyers still trigger the events review gate.",
+
+  "id": "flyer",
+  "name": "Flyer",
+  "kind": "document",
+  "status": "preview",
+  "summary": "A US Letter flyer or poster: a bold headline, up to three highlights, the practical details and a next step.",
+  "useWhen": "Office posters, internal sessions, customer leave-behinds that promote one thing.",
+  "notFor": "Conference and booth material (route to the brand team), detailed product sheets (use the one-pager).",
+  "tool": {
+    "name": "generate_flyer",
+    "title": "Generate a branded flyer",
+    "description": "Render a US Letter flyer. Call get_copy_brief({ template: \"flyer\" }) first. A flyer promotes one thing: a headline people read from across the room, up to three highlights, and the details they need to act."
+  },
+
+  "page": { "size": "letter", "width": "8.5in", "height": "11in" },
+  "graphic": { "a": 5, "b": 4, "delta": 1.571 },
+  "density": { "idealWords": [50, 130], "maxWords": 160, "maxSentenceWords": 24 },
+
+  "slots": {
+    "theme": {
+      "type": "choice", "label": "Background", "options": ["blue", "paper"], "default": "blue",
+      "help": "Blue for posters. Paper prints better on office printers."
+    },
+    "eyebrow": {
+      "type": "text", "label": "Eyebrow", "required": false, "maxChars": 40, "onTooLong": "truncate",
+      "help": "What it is, e.g. \"Amplitude office hours\"."
+    },
+    "headline": {
+      "type": "text", "label": "Headline", "required": true, "minChars": 12, "maxChars": 56, "maxWords": 9, "case": "sentence",
+      "help": "Readable from across the room. 9 words or fewer."
+    },
+    "subhead": {
+      "type": "text", "label": "Subhead", "required": true, "minChars": 30, "maxChars": 140,
+      "help": "One or two sentences on what people get."
+    },
+    "image": {
+      "type": "image", "label": "Image", "required": false, "fallback": "graphic", "aspect": "auto",
+      "options": "approved-images",
+      "help": "Replaces the brand graphic in the top band. Leave empty for the graphic."
+    },
+    "highlights_label": { "type": "locked", "label": "Highlights label", "value": "What you’ll get" },
+    "highlights": {
+      "type": "list", "label": "Highlights", "required": true, "minItems": 2, "maxItems": 3,
+      "item": { "type": "text", "label": "Highlight", "minChars": 20, "maxChars": 84 },
+      "help": "2 or 3 concrete takeaways, one sentence each."
+    },
+    "details": {
+      "type": "list", "label": "Details", "required": false, "minItems": 0, "maxItems": 3,
+      "item": {
+        "label": { "type": "text", "label": "Label", "required": true, "maxChars": 10 },
+        "value": { "type": "text", "label": "Value", "required": true, "maxChars": 36 }
+      },
+      "help": "When, where, who: the practical details. Leave empty for a general poster."
+    },
+    "cta": {
+      "type": "text", "label": "Call to action", "required": true, "maxChars": 48, "case": "sentence",
+      "help": "The one thing to do next, e.g. \"Book a 20-minute slot\"."
+    },
+    "url": {
+      "type": "text", "label": "Link", "required": false, "maxChars": 36, "default": "amplitude.com",
+      "help": "Short URL without https://."
+    },
+    "legal": { "type": "locked", "label": "Legal line", "value": "© 2026 Amplitude, Inc. All rights reserved." }
+  },
+
+  "layoutRules": [
+    "Headline shrinks through 2 approved sizes to fit 3 lines.",
+    "The brand graphic (or image) fills whatever room the headline leaves in the top band.",
+    "No details: the highlights take the full width.",
+    "Event flyers trigger the events review gate: DRAFT watermark and export blocked."
+  ]
+}

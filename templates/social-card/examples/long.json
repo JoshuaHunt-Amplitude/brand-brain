@@ -1,0 +1,16 @@
+{
+  "description": "Every slot at (or near) its limit, with an image. Must still fit the card.",
+  "expect": { "valid": true, "fit": "ok", "gates": [] },
+  "input": {
+    "purpose": "Instagram post for the customer stories series",
+    "slots": {
+      "theme": "ink",
+      "eyebrow": "Customer stories series",
+      "headline": "See the exact session behind every support ticket",
+      "support": "Session Replay shows what happened, so nobody has to guess or reproduce it.",
+      "image": "funnel-chart",
+      "cta": "Read the customer story",
+      "handle": "amplitude.com/customers"
+    }
+  }
+}

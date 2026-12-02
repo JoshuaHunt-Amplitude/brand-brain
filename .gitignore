@@ -1,0 +1,6 @@
+node_modules/
+output/*
+!output/.gitkeep
+tests/__screenshots__/current/
+tests/__screenshots__/diff/
+.DS_Store

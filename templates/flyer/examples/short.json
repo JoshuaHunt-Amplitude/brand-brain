@@ -1,0 +1,16 @@
+{
+  "description": "Minimum content: headline, subhead, two highlights and a call to action. No details: highlights take the full width.",
+  "expect": { "valid": true, "fit": "ok", "gates": [] },
+  "input": {
+    "purpose": "General poster",
+    "slots": {
+      "headline": "Every answer starts with a question",
+      "subhead": "Ask the analytics team anything about your product data.",
+      "highlights": [
+        "Get a chart that answers your question in minutes",
+        "Learn how to build the next one yourself"
+      ],
+      "cta": "Find us in the #product-analytics channel"
+    }
+  }
+}

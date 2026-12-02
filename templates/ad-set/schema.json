@@ -1,0 +1,54 @@
+{
+  "$description": "Slot contract for the ad set. PREVIEW: a sample template the brand team hasn't approved yet. One input fills five standard ad sizes, shown together on one artboard.",
+
+  "id": "ad-set",
+  "name": "Ad set",
+  "kind": "document",
+  "status": "preview",
+  "summary": "Five standard display and social ad sizes from one headline, one call to action and one image.",
+  "useWhen": "Paid campaigns that need the same message across LinkedIn, Meta and display networks.",
+  "notFor": "Organic posts (use the social card), event promotion (route to the brand team), video ads.",
+  "tool": {
+    "name": "generate_ad_set",
+    "title": "Generate a branded ad set",
+    "description": "Render one message across five ad sizes (1200×628, 300×250, 160×600, 728×90, 320×50). Call get_copy_brief({ template: \"ad-set\" }) first. The headline must work in the smallest size: 40 characters or fewer."
+  },
+
+  "page": { "size": "artboard", "width": "1920px", "height": "1010px" },
+  "graphic": { "a": 2, "b": 3, "delta": 0.785 },
+  "density": { "idealWords": [8, 40], "maxWords": 50, "maxSentenceWords": 18 },
+
+  "slots": {
+    "campaign": {
+      "type": "text", "label": "Campaign name", "required": true, "maxChars": 40,
+      "help": "Internal name, shown on the artboard only. Never in the ads."
+    },
+    "theme": {
+      "type": "choice", "label": "Background", "options": ["blue", "ink", "paper"], "default": "blue",
+      "help": "Blue stands out in most feeds. Paper suits dark placements."
+    },
+    "headline": {
+      "type": "text", "label": "Headline", "required": true, "minChars": 10, "maxChars": 40, "maxWords": 7, "case": "sentence",
+      "help": "Must read in a 320 × 50 banner. One benefit, 7 words or fewer."
+    },
+    "support": {
+      "type": "text", "label": "Support line", "required": false, "maxChars": 90,
+      "help": "Shown in the 1200 × 628 size only."
+    },
+    "cta": {
+      "type": "text", "label": "Button", "required": true, "maxChars": 16, "case": "sentence",
+      "help": "Two or three words, e.g. \"Get the report\"."
+    },
+    "image": {
+      "type": "image", "label": "Image", "required": false, "fallback": "graphic", "aspect": "auto",
+      "options": "approved-images",
+      "help": "Shown in the 1200 × 628 and 160 × 600 sizes. Leave empty for the brand graphic."
+    }
+  },
+
+  "layoutRules": [
+    "One headline is set in every size; each size shrinks it through approved type sizes to fit.",
+    "Support line and image appear only in the sizes with room for them.",
+    "Too long for a slot: generation is rejected with the exact limit. The 320 × 50 banner sets the headline limit."
+  ]
+}

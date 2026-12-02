@@ -1,0 +1,33 @@
+{
+  "description": "A typical one-pager: bank prospect, Amplitude Analytics, product-manager persona.",
+  "expect": { "valid": true, "fit": "ok", "gates": [] },
+  "input": {
+    "purpose": "Follow-up after a discovery call",
+    "product": "analytics",
+    "persona": "product manager",
+    "industry": "financial services",
+    "slots": {
+      "target_name": "Northwind Bank",
+      "headline": "See where new account holders stall, and fix it this quarter",
+      "subhead": "Amplitude Analytics shows every step of digital onboarding, so your product team can find the drop-off and test the fix in days.",
+      "challenge": "Northwind's digital applications are growing, but completion hasn't kept up. Product teams can see that applicants leave, not where or why. Every answer means a ticket to the data team and a two-week wait.",
+      "hero_image": "funnel-chart",
+      "solution_points": [
+        { "title": "Find the drop-off", "body": "Funnels show exactly which onboarding step loses applicants, by device and channel." },
+        { "title": "Answers in minutes", "body": "Product managers build their own charts, without waiting on a data request." },
+        { "title": "Prove what worked", "body": "Tie every onboarding change to completion, so wins are easy to show." }
+      ],
+      "stats": [
+        { "value": "3x", "label": "faster time to insight for product teams" },
+        { "value": "40%", "label": "less time spent on ad hoc data requests" }
+      ],
+      "quote": {
+        "text": "We stopped arguing about what happened in onboarding and started fixing it.",
+        "name": "Jordan Lee",
+        "role": "VP Product, Lumen Outfitters"
+      },
+      "cta": "Let's map your onboarding funnel together in a 30-minute session.",
+      "prepared_by": "Sam Rivera, Account Executive"
+    }
+  }
+}

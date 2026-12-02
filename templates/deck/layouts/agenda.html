@@ -1,0 +1,7 @@
+<div class="sl sl-agenda">
+  <h2 class="sl-heading" data-slot="title" data-reveal>{{title}}</h2>
+  <ol class="sl-agenda-list" data-count="{{items_count}}">
+    {{#items}}<li data-reveal><span class="sl-num">0{{@number}}</span><span class="sl-agenda-item" data-slot="items.{{@index}}">{{.}}</span></li>{{/items}}
+  </ol>
+  {{> footer}}
+</div>

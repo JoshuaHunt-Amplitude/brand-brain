@@ -1,0 +1,19 @@
+<div class="sl sl-comparison">
+  <h2 class="sl-heading" data-slot="title" data-reveal data-fit-lines="2"
+      data-fit-steps="var(--type-slide-lede)">{{title}}</h2>
+  <div class="sl-compare">
+    {{#left}}
+    <div class="sl-col sl-col-left" data-reveal>
+      <p class="sl-col-label" data-slot="left.label">{{label}}</p>
+      <ul>{{#points}}<li data-slot="left.points.{{@index}}">{{.}}</li>{{/points}}</ul>
+    </div>
+    {{/left}}
+    {{#right}}
+    <div class="sl-col sl-col-right" data-reveal>
+      <p class="sl-col-label" data-slot="right.label">{{label}}</p>
+      <ul>{{#points}}<li data-slot="right.points.{{@index}}">{{.}}</li>{{/points}}</ul>
+    </div>
+    {{/right}}
+  </div>
+  {{> footer}}
+</div>

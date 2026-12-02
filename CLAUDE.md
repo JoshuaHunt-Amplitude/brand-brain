@@ -1,0 +1,60 @@
+# Brand Brain: notes for AI coding agents
+
+Brand designers maintain this repo by prompting agents. Keep changes small,
+readable and commented, and explain what you changed in plain language.
+
+## The rules that matter
+
+1. **Layout is brand-owned code. The AI only fills slots.** Never let
+   generated copy add markup: slot values go through `{{escaped}}` tags only.
+   `{{{raw}}}` is allowed only for `brand.*` and `graphic.*` (trusted files).
+2. **Tokens only.** Every color, font, size, space, radius and motion value in
+   `templates/**/styles.css` must be `var(--token)` from `brand/tokens.json`.
+   `npm test` enforces this. Need a new value? Add a token, run `npm run build`.
+3. **Changing a slot limit means re-tuning.** After editing a `schema.json`
+   limit, update `examples/long.json` to sit at the new limit and run
+   `npm run test:visual`. `long` must fit; `short` must look intentional. If a
+   layout change is intended, accept it with `npm run test:visual:update`.
+4. **New output type = new folder** in `templates/` (see
+   `docs/adding-a-template.md`). Don't add template-specific code to `core/` or
+   `server/`; use the template's `handler.js` hook.
+5. **`core/` runs in Node AND the browser.** No Node imports there (`fs`,
+   `path`, …). File access belongs in `server/load.js` or `hub/loader.js`.
+6. **`core/runtime/*.js` are inlined into every output** as plain scripts: no
+   imports, no `</script>` in the source, keep them dependency-free.
+7. **Never invent claims.** Proof points come from `brand/messaging/messaging.json`.
+   Sample data stays marked `sample: true`.
+
+## Where things are
+
+- Slots and limits: `templates/<id>/schema.json`
+- Per-slot copy instructions: `templates/<id>/prompts/*.md`
+- Writing rules the checker uses: `brand/guidelines/writing-rules.json`
+- Review gates, help channel, connectors: `config/brand-brain.config.json`
+- MCP tools: `server/index.js` (generate tools are created from each schema)
+- Pipeline: `server/generate.js` (validate → check → gates → render → Chrome)
+- Hub: `hub/app.js` (shell, routing, guidelines), `hub/generator.js` (canvas,
+  inspector, slide strip), `hub/gallery.js` (gallery preview), `hub/engine.js`
+  (pipeline shared by both), `hub/form.js` (fields from schema), `hub/ui.js`
+  (menus, toasts, ⌘K palette), `hub/icons.js`
+- Template status in `schema.json`: `"preview"` = hub only; `"available"` =
+  approved and offered to chat apps by the MCP server.
+- Gallery sample data: `gallery/sample-gallery.json` (fictional people).
+- Interface colors for the hub and the editor toolbar: `color.ui.*` in
+  `brand/tokens.json`. Never use them inside a template.
+
+## Before you finish
+
+```bash
+npm run build
+```
+
+```bash
+npm test
+```
+
+```bash
+npm run test:visual
+```
+
+`npm run demo` regenerates the samples into `output/` if you want to look at them.

@@ -1,0 +1,53 @@
+<!--
+  Flyer layout (US Letter). Brand-owned: the AI only fills slots.
+  Top band: logo, brand graphic (or image), headline. Body: highlights and
+  practical details. Footer: the call to action.
+-->
+<article class="fl-page page theme-{{theme}}" data-region="page">
+
+  <section class="fl-band" data-region="band">
+    <header class="fl-top">
+      <span class="fl-logo" aria-label="Amplitude">{{{brand.logo}}}</span>
+      {{#eyebrow}}<p class="fl-eyebrow" data-slot="eyebrow">{{eyebrow}}</p>{{/eyebrow}}
+    </header>
+    <figure class="fl-visual" data-slot-image="image" data-slot-label="Image">
+      {{#image.src}}<img src="{{image.src}}" alt="{{image.alt}}">{{/image.src}}
+      {{^image.src}}<div class="fl-mark">{{{graphic.mark}}}</div>{{/image.src}}
+    </figure>
+    <div class="fl-hero">
+      <h1 class="fl-headline" data-slot="headline" data-fit-lines="3"
+          data-fit-steps="var(--type-web-headline)|var(--type-doc-display-m)">{{headline}}</h1>
+      <p class="fl-subhead" data-slot="subhead">{{subhead}}</p>
+    </div>
+  </section>
+
+  <section class="fl-body {{#has_details}}has-details{{/has_details}}" data-region="body">
+    <div class="fl-highlights">
+      <h2 class="fl-label">{{highlights_label}}</h2>
+      <ol class="fl-list">
+        {{#highlights}}
+        <li><span class="fl-num">0{{@number}}</span><span data-slot="highlights.{{@index}}">{{.}}</span></li>
+        {{/highlights}}
+      </ol>
+    </div>
+    {{#has_details}}
+    <dl class="fl-details">
+      {{#details}}
+      <div class="fl-detail">
+        <dt data-slot="details.{{@index}}.label">{{label}}</dt>
+        <dd data-slot="details.{{@index}}.value">{{value}}</dd>
+      </div>
+      {{/details}}
+    </dl>
+    {{/has_details}}
+  </section>
+
+  <footer class="fl-foot">
+    <div class="fl-cta-row">
+      <p class="fl-cta" data-slot="cta">{{cta}}</p>
+      {{#url}}<p class="fl-url" data-slot="url">{{url}}</p>{{/url}}
+    </div>
+    <p class="fl-legal">{{legal}}</p>
+  </footer>
+
+</article>

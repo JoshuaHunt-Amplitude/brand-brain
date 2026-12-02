@@ -1,0 +1,12 @@
+<div class="sl sl-media">
+  <div class="sl-media-head">
+    <h2 class="sl-heading" data-slot="title" data-reveal data-fit-lines="2"
+        data-fit-steps="var(--type-slide-lede)">{{title}}</h2>
+    {{#caption}}<p class="sl-body" data-slot="caption" data-reveal>{{caption}}</p>{{/caption}}
+  </div>
+  <figure class="sl-media-frame" data-slot-image="media" data-slot-label="Screenshot" data-allow-video data-reveal>
+    {{#media.src}}{{#media.is_video}}<video src="{{media.src}}" autoplay muted loop playsinline></video>{{/media.is_video}}{{^media.is_video}}<img src="{{media.src}}" alt="{{media.alt}}">{{/media.is_video}}{{/media.src}}
+    {{^media.src}}<div class="sl-cellmap" aria-hidden="true"><span class="sl-cellmap-hot"></span></div>{{/media.src}}
+  </figure>
+  {{> footer}}
+</div>

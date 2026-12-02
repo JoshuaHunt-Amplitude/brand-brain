@@ -1,0 +1,155 @@
+{
+  "$description": "Slot contract for decks. Each slide picks ONE layout from the approved library below and fills its slots. The AI never invents layouts. Layout HTML lives in layouts/<id>.html; styles in styles.css.",
+
+  "id": "deck",
+  "name": "Slide deck",
+  "kind": "deck",
+  "status": "available",
+  "summary": "A 16:9 HTML deck built from approved slide layouts, with speaker notes, on-brand motion, present mode and PDF export.",
+  "useWhen": "Customer presentations, internal updates, pitch narratives, QBR-style storytelling.",
+  "notFor": "Keynotes and event stage content (route to the brand team), launch decks before review.",
+  "tool": {
+    "name": "generate_deck",
+    "title": "Generate a branded slide deck",
+    "description": "Render an on-brand HTML slide deck (with speaker notes, motion and PDF export) from a list of slides. Each slide must use one approved layout (title, agenda, section, statement, stat, quote, bullets, comparison, media, closing). Call get_copy_brief({ template: \"deck\" }) FIRST for the layout library and limits. To add, remove or reorder slides, call this again with the full updated slide list. Put detail in each slide's notes, not on the slide."
+  },
+
+  "stage": { "width": 1920, "height": 1080 },
+  "graphic": { "a": 3, "b": 2, "delta": 1.5708 },
+  "deckRules": { "minSlides": 1, "maxSlides": 30, "maxNotesChars": 1500 },
+
+  "deckSlots": {
+    "title": { "type": "text", "label": "Deck title", "required": true, "maxChars": 60, "help": "Shown small in the footer of content slides." },
+    "theme": { "type": "choice", "label": "Theme", "options": ["paper", "ink"], "default": "paper", "help": "paper = light content slides, ink = dark content slides. Title, section and closing slides are always brand blue." }
+  },
+
+  "layouts": {
+    "title": {
+      "name": "Title",
+      "useWhen": "Always the first slide.",
+      "surface": "accent",
+      "density": { "idealWords": [4, 24], "maxWords": 34 },
+      "slots": {
+        "eyebrow": { "type": "text", "label": "Eyebrow", "required": false, "maxChars": 40 },
+        "title": { "type": "text", "label": "Title", "required": true, "maxChars": 64, "maxWords": 10, "case": "sentence" },
+        "subtitle": { "type": "text", "label": "Subtitle", "required": false, "maxChars": 110 },
+        "presenter": { "type": "text", "label": "Presenter and date", "required": false, "maxChars": 60 }
+      }
+    },
+    "agenda": {
+      "name": "Agenda",
+      "useWhen": "Second slide of longer decks (8+ slides).",
+      "surface": "paper",
+      "density": { "idealWords": [6, 30], "maxWords": 40 },
+      "slots": {
+        "title": { "type": "text", "label": "Title", "required": false, "maxChars": 28, "default": "Agenda" },
+        "items": { "type": "list", "label": "Agenda items", "required": true, "minItems": 2, "maxItems": 6,
+          "item": { "type": "text", "label": "Item", "required": true, "maxChars": 48, "case": "sentence" } }
+      }
+    },
+    "section": {
+      "name": "Section divider",
+      "useWhen": "To open each major part of a longer deck.",
+      "surface": "deep",
+      "density": { "idealWords": [1, 10], "maxWords": 14 },
+      "slots": {
+        "number": { "type": "text", "label": "Section number", "required": false, "maxChars": 3 },
+        "title": { "type": "text", "label": "Section title", "required": true, "maxChars": 44, "case": "sentence" }
+      }
+    },
+    "statement": {
+      "name": "Statement",
+      "useWhen": "One big idea or a claim the room should remember.",
+      "surface": "paper",
+      "density": { "idealWords": [6, 30], "maxWords": 40 },
+      "slots": {
+        "statement": { "type": "text", "label": "Statement", "required": true, "minChars": 20, "maxChars": 110, "case": "sentence" },
+        "support": { "type": "text", "label": "Supporting line", "required": false, "maxChars": 150 }
+      }
+    },
+    "stat": {
+      "name": "Big number",
+      "useWhen": "One approved proof point, shown big.",
+      "surface": "paper",
+      "density": { "idealWords": [4, 30], "maxWords": 40 },
+      "slots": {
+        "value": { "type": "text", "label": "Number", "required": true, "maxChars": 6, "claim": true },
+        "label": { "type": "text", "label": "What it measures", "required": true, "maxChars": 70 },
+        "context": { "type": "text", "label": "Context", "required": false, "maxChars": 140 },
+        "source": { "type": "text", "label": "Source", "required": false, "maxChars": 80 }
+      }
+    },
+    "quote": {
+      "name": "Quote",
+      "useWhen": "A real, approved customer quote.",
+      "surface": "ink",
+      "density": { "idealWords": [10, 40], "maxWords": 50 },
+      "slots": {
+        "quote": { "type": "text", "label": "Quote", "required": true, "minChars": 30, "maxChars": 200 },
+        "name": { "type": "text", "label": "Name", "required": true, "maxChars": 40 },
+        "role": { "type": "text", "label": "Role and company", "required": true, "maxChars": 60 }
+      }
+    },
+    "bullets": {
+      "name": "Title and points",
+      "useWhen": "2 to 4 short points under one heading. Prefer statement or stat when there's one idea.",
+      "surface": "paper",
+      "density": { "idealWords": [10, 40], "maxWords": 55 },
+      "slots": {
+        "eyebrow": { "type": "text", "label": "Eyebrow", "required": false, "maxChars": 32 },
+        "title": { "type": "text", "label": "Title", "required": true, "maxChars": 60, "case": "sentence" },
+        "points": { "type": "list", "label": "Points", "required": true, "minItems": 2, "maxItems": 4,
+          "item": { "type": "text", "label": "Point", "required": true, "maxChars": 90 } }
+      }
+    },
+    "comparison": {
+      "name": "Comparison",
+      "useWhen": "Before vs after, today vs with Amplitude. Not for naming competitors.",
+      "surface": "paper",
+      "density": { "idealWords": [14, 50], "maxWords": 64 },
+      "slots": {
+        "title": { "type": "text", "label": "Title", "required": true, "maxChars": 60, "case": "sentence" },
+        "left": { "type": "group", "label": "Left column", "required": true, "fields": {
+          "label": { "type": "text", "label": "Left label", "required": true, "maxChars": 24 },
+          "points": { "type": "list", "label": "Left points", "required": true, "minItems": 2, "maxItems": 4,
+            "item": { "type": "text", "label": "Point", "required": true, "maxChars": 70 } }
+        } },
+        "right": { "type": "group", "label": "Right column", "required": true, "fields": {
+          "label": { "type": "text", "label": "Right label", "required": true, "maxChars": 24 },
+          "points": { "type": "list", "label": "Right points", "required": true, "minItems": 2, "maxItems": 4,
+            "item": { "type": "text", "label": "Point", "required": true, "maxChars": 70 } }
+        } }
+      }
+    },
+    "media": {
+      "name": "Product screenshot or video",
+      "useWhen": "Showing the product. Pick an approved image; presenters can drop in their own screenshot or video after generation.",
+      "surface": "paper",
+      "density": { "idealWords": [3, 26], "maxWords": 34 },
+      "slots": {
+        "title": { "type": "text", "label": "Title", "required": true, "maxChars": 60, "case": "sentence" },
+        "caption": { "type": "text", "label": "Caption", "required": false, "maxChars": 120 },
+        "media": { "type": "image", "label": "Screenshot or video", "required": false, "options": "approved-images", "aspect": "16/9", "allowVideo": true, "fallback": "graphic" }
+      }
+    },
+    "closing": {
+      "name": "Closing",
+      "useWhen": "Always the last slide.",
+      "surface": "accent",
+      "density": { "idealWords": [2, 24], "maxWords": 30 },
+      "slots": {
+        "title": { "type": "text", "label": "Title", "required": false, "maxChars": 40, "default": "Thank you", "case": "sentence" },
+        "cta": { "type": "text", "label": "Next step", "required": false, "maxChars": 90 },
+        "contact": { "type": "text", "label": "Contact", "required": false, "maxChars": 60 }
+      }
+    }
+  },
+
+  "layoutRules": [
+    "Titles and statements shrink through approved sizes to fit. Anything that still overflows is reported at export.",
+    "Bullets: 2 to 4 points; the list spaces itself to fill the slide.",
+    "Media with no image shows the brand cell-map panel.",
+    "Theme 'ink' turns paper slides dark; accent slides stay brand blue.",
+    "Motion: elements reveal in order when a slide appears; the title-slide Lissajous draws itself in. Motion is off in print and for people who ask for reduced motion."
+  ]
+}

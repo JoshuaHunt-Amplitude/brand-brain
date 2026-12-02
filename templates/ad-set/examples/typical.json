@@ -1,0 +1,14 @@
+{
+  "description": "A typical paid campaign: blue, a short headline, a support line and a button. Brand graphic instead of an image.",
+  "expect": { "valid": true, "fit": "ok", "gates": [] },
+  "input": {
+    "purpose": "Q1 paid campaign for product analytics",
+    "slots": {
+      "campaign": "Q1 product analytics: drop-off",
+      "theme": "blue",
+      "headline": "See why users drop off",
+      "support": "Funnels show every step customers take, and exactly where they leave.",
+      "cta": "Try it free"
+    }
+  }
+}

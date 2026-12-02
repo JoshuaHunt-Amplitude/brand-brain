@@ -1,0 +1,25 @@
+{
+  "description": "A typical office poster: blue band, three highlights and the practical details.",
+  "expect": { "valid": true, "fit": "ok", "gates": [] },
+  "input": {
+    "purpose": "Poster for the weekly analytics office hours",
+    "slots": {
+      "theme": "blue",
+      "eyebrow": "Amplitude office hours",
+      "headline": "Bring your toughest funnel question",
+      "subhead": "Sit down with a product analytics expert and leave with a chart that answers it.",
+      "highlights": [
+        "Build a funnel that shows exactly where users drop off",
+        "Set up a retention chart your team will check every week",
+        "Learn the three questions every product review should answer"
+      ],
+      "details": [
+        { "label": "When", "value": "Thursdays, 12:00 to 1:30 PM" },
+        { "label": "Where", "value": "4th floor, Bayview room" },
+        { "label": "Who", "value": "Anyone with a product question" }
+      ],
+      "cta": "Book a 20-minute slot with the analytics team",
+      "url": "amplitude.com/office-hours"
+    }
+  }
+}

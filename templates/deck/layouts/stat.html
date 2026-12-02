@@ -1,0 +1,9 @@
+<div class="sl sl-stat">
+  <p class="sl-stat-value" data-slot="value" data-reveal>{{value}}</p>
+  <div class="sl-stat-text">
+    <p class="sl-stat-label" data-slot="label" data-reveal>{{label}}</p>
+    {{#context}}<p class="sl-body" data-slot="context" data-reveal>{{context}}</p>{{/context}}
+    {{#source}}<p class="sl-source" data-slot="source" data-reveal>{{source}}</p>{{/source}}
+  </div>
+  {{> footer}}
+</div>

@@ -1,0 +1,13 @@
+<div class="sl sl-title">
+  <div class="sl-top">
+    <span class="sl-logo">{{{brand.logo}}}</span>
+    {{#eyebrow}}<p class="sl-eyebrow" data-slot="eyebrow" data-reveal>{{eyebrow}}</p>{{/eyebrow}}
+  </div>
+  <div class="sl-mark">{{{graphic.mark}}}</div>
+  <div class="sl-title-body">
+    <h1 class="sl-display" data-slot="title" data-reveal data-fit-lines="3"
+        data-fit-steps="var(--type-slide-display-l)|var(--type-slide-display-m)">{{title}}</h1>
+    {{#subtitle}}<p class="sl-lede" data-slot="subtitle" data-reveal>{{subtitle}}</p>{{/subtitle}}
+    {{#presenter}}<p class="sl-meta" data-slot="presenter" data-reveal>{{presenter}}</p>{{/presenter}}
+  </div>
+</div>

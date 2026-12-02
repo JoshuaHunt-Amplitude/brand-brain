@@ -1,0 +1,102 @@
+{
+  "$description": "Slot contract for the one-pager. The layout lives in template.html + styles.css and never changes; the AI only fills the slots below. Edit limits here (e.g. headline maxChars) and every tool, the hub form and the checker pick them up.",
+
+  "id": "one-pager",
+  "name": "One-pager",
+  "kind": "document",
+  "status": "available",
+  "summary": "A single US Letter page tailored to one prospect or customer: their challenge, how Amplitude helps, proof, and a next step.",
+  "useWhen": "Sales or marketing follow-ups, account plans, leave-behinds for a specific company.",
+  "notFor": "Event handouts (route to the brand team), launch announcements, pricing sheets.",
+  "tool": {
+    "name": "generate_one_pager",
+    "title": "Generate a branded one-pager",
+    "description": "Render an on-brand, single-page PDF + editable HTML one-pager for a specific company. Call get_copy_brief({ template: \"one-pager\" }) FIRST, write each slot to its limits, then call this. The layout is fixed by the brand team; you only supply slot text and pick from approved images. If validation fails, fix exactly what it lists and call again."
+  },
+
+  "page": { "size": "letter", "width": "8.5in", "height": "11in" },
+  "graphic": { "a": 3, "b": 4, "delta": 0.785 },
+  "density": { "idealWords": [140, 260], "maxWords": 320, "maxSentenceWords": 26 },
+  "derived": { "has_proof": { "anyOf": ["stats", "quote"] } },
+
+  "slots": {
+    "target_name": {
+      "type": "text", "label": "Company name", "required": true, "maxChars": 36,
+      "help": "The prospect or customer, written exactly as they write it."
+    },
+    "target_logo": {
+      "type": "image", "label": "Company logo", "required": false, "fallback": "wordmark", "aspect": "auto",
+      "help": "Filled automatically when you pass target_domain. If no logo is found, the template sets the company name as a wordmark."
+    },
+    "eyebrow": {
+      "type": "text", "label": "Eyebrow", "required": false, "maxChars": 44, "onTooLong": "truncate",
+      "help": "Short context line above the headline. Defaults to \"Prepared for <company>\"."
+    },
+    "headline": {
+      "type": "text", "label": "Headline", "required": true, "minChars": 20, "maxChars": 72, "maxWords": 12, "case": "sentence", "fit": "shrink",
+      "help": "The outcome for this customer, in their terms. One idea."
+    },
+    "subhead": {
+      "type": "text", "label": "Subhead", "required": true, "minChars": 40, "maxChars": 170,
+      "help": "One or two sentences that explain how the headline happens."
+    },
+    "challenge_label": { "type": "locked", "label": "Challenge label", "value": "The challenge" },
+    "challenge": {
+      "type": "text", "label": "The challenge", "required": true, "minChars": 80, "maxChars": 320, "multiline": true,
+      "help": "Their situation and what it's costing them. Specific to their industry and persona."
+    },
+    "hero_image": {
+      "type": "image", "label": "Image", "required": false, "fallback": "graphic", "aspect": "4/3",
+      "options": "approved-images",
+      "help": "Pick an approved image by id, or leave empty for the brand graphic panel. Users can drop in their own chart or screenshot after generation; it's cropped to the slot."
+    },
+    "solutions_label": { "type": "locked", "label": "Solutions label", "value": "How Amplitude helps" },
+    "solution_points": {
+      "type": "list", "label": "How Amplitude helps", "required": true, "minItems": 2, "maxItems": 3,
+      "item": {
+        "title": { "type": "text", "label": "Point title", "required": true, "maxChars": 34, "case": "sentence" },
+        "body": { "type": "text", "label": "Point body", "required": true, "minChars": 40, "maxChars": 140 }
+      },
+      "help": "2 or 3 benefits, each a short title and one sentence. 3 is ideal."
+    },
+    "stats": {
+      "type": "list", "label": "Proof points", "required": false, "minItems": 0, "maxItems": 3, "claims": true,
+      "item": {
+        "value": { "type": "text", "label": "Number", "required": true, "maxChars": 6 },
+        "label": { "type": "text", "label": "What it measures", "required": true, "maxChars": 48 }
+      },
+      "help": "Only use approved proof points from get_messaging. Leave empty rather than invent a number."
+    },
+    "quote": {
+      "type": "group", "label": "Customer quote", "required": false,
+      "fields": {
+        "text": { "type": "text", "label": "Quote", "required": true, "minChars": 30, "maxChars": 140 },
+        "name": { "type": "text", "label": "Name", "required": true, "maxChars": 36 },
+        "role": { "type": "text", "label": "Role and company", "required": true, "maxChars": 56 }
+      },
+      "help": "Only a real, approved customer quote. Leave empty if you don't have one."
+    },
+    "cta": {
+      "type": "text", "label": "Call to action", "required": true, "maxChars": 72, "case": "sentence",
+      "help": "The specific next step, e.g. \"Let's map your onboarding funnel together.\""
+    },
+    "cta_link": {
+      "type": "text", "label": "Link", "required": false, "maxChars": 40, "default": "amplitude.com/demo",
+      "help": "Short URL without https://."
+    },
+    "prepared_by": {
+      "type": "text", "label": "Prepared by", "required": false, "maxChars": 60,
+      "help": "e.g. \"Sam Rivera, Account Executive\"."
+    },
+    "legal": { "type": "locked", "label": "Legal line", "value": "© 2026 Amplitude, Inc. All rights reserved." }
+  },
+
+  "layoutRules": [
+    "Headline shrinks through 3 approved sizes to fit. If it still doesn't fit, export reports an overflow and asks for a shorter headline.",
+    "No hero_image: the middle band shows the brand graphic panel instead.",
+    "Short content: the middle band grows, and the image grows with it to fill the page.",
+    "2 or 3 solution points: the grid switches between 2 and 3 columns. More than 3 is rejected: pick the strongest 3.",
+    "No quote: the proof band shows stats across the full width. No stats and no quote: the band is removed.",
+    "Too long for a slot: generation is rejected with the exact limit, so the AI can summarize. Eyebrow is the exception and is truncated with an ellipsis."
+  ]
+}

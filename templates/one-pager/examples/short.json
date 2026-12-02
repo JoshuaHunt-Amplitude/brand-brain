@@ -1,0 +1,18 @@
+{
+  "description": "Minimum content: required slots only, 2 points, no stats, no quote, no image. The middle band and brand graphic grow to fill the page.",
+  "expect": { "valid": true, "fit": "ok", "gates": [] },
+  "input": {
+    "purpose": "Quick intro for a prospect",
+    "slots": {
+      "target_name": "Acme Co",
+      "headline": "Know what keeps customers coming back",
+      "subhead": "Amplitude shows how customers use your product, so you can do more of what works.",
+      "challenge": "Acme's team ships often, but it's hard to tell which changes bring customers back.",
+      "solution_points": [
+        { "title": "See every journey", "body": "Follow how customers move through your product, step by step." },
+        { "title": "Act on what works", "body": "Spot the features that drive retention and invest in them." }
+      ],
+      "cta": "Let's talk about your retention goals."
+    }
+  }
+}

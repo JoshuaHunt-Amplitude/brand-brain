@@ -1,0 +1,63 @@
+{
+  "$description": "Brand Brain settings. Plain JSON: change a value, save, and the next tool call uses it (restart the MCP client only if you change the server code itself).",
+
+  "company": "Amplitude",
+  "brandHelpChannel": "#brand-help",
+  "brandHelpNote": "PLACEHOLDER channel name. Replace with the real brand help channel.",
+
+  "outputDir": "output",
+  "previewBaseUrl": "http://localhost:4400",
+
+  "checker": {
+    "passScore": 80,
+    "weights": { "error": 15, "warning": 5, "tip": 1 }
+  },
+
+  "reviewGates": {
+    "$description": "Speed bumps. A gate fires when any keyword appears (whole words, any case) in the fields listed. 'purpose' is the one-line 'what is this for' the AI passes with every generate call; 'all' means every slot and speaker note. Note that 'event' alone is NOT a keyword: Amplitude copy talks about product events all the time.",
+    "gates": [
+      {
+        "id": "events",
+        "label": "Event or conference material",
+        "fields": ["all"],
+        "keywords": ["conference", "summit", "keynote", "booth", "trade show", "tradeshow", "meetup", "happy hour", "in-person event", "live event", "virtual event", "webinar", "field event", "event booth"],
+        "watermark": true,
+        "blockExport": true,
+        "message": "Event materials always go through the brand team, which has event-specific templates. Request a review in {channel}."
+      },
+      {
+        "id": "launches",
+        "label": "Launch or announcement",
+        "fields": ["purpose", "eyebrow", "headline", "title"],
+        "keywords": ["launch", "launching", "announce", "announcing", "announcement", "introducing", "press release", "now available", "general availability"],
+        "watermark": true,
+        "blockExport": false,
+        "message": "Launch and announcement content needs brand team approval before it's shared, so it's marked DRAFT until then. Request a review in {channel}."
+      },
+      {
+        "id": "pricing-and-legal",
+        "label": "Pricing, legal or competitive claims",
+        "fields": ["all"],
+        "keywords": ["pricing", "discount", "guarantee", "guaranteed", "compliant", "certified", "versus", "competitor", "competitors"],
+        "watermark": true,
+        "blockExport": false,
+        "message": "Pricing, legal and competitive claims need a brand and legal check, so it's marked DRAFT until reviewed. Request a review in {channel}."
+      }
+    ]
+  },
+
+  "connectors": {
+    "$description": "Content sources. Only the local messaging file is wired up in this prototype; the rest are placeholders for later.",
+    "messaging": { "enabled": true, "type": "local-file", "path": "brand/messaging/messaging.json" },
+    "logoFetch": { "enabled": true, "timeoutMs": 6000, "maxBytes": 600000 },
+    "crm": { "enabled": false, "type": "salesforce", "note": "Not wired up yet." },
+    "marketing": { "enabled": false, "type": "marketo", "note": "Not wired up yet." }
+  },
+
+  "comingSoon": [
+    { "id": "social-card", "name": "Social cards", "tool": "generate_social_card" },
+    { "id": "ad-set", "name": "Digital ad sets", "tool": "generate_ad_set" },
+    { "id": "general", "name": "Flyers and general templates", "tool": "generate_flyer" },
+    { "id": "web-page", "name": "Web pages", "tool": "generate_web_page" }
+  ]
+}

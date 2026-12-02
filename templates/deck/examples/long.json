@@ -1,0 +1,20 @@
+{
+  "description": "Every layout with every slot at (or near) its limit. Every slide must still fit.",
+  "expect": { "valid": true, "fit": "ok", "gates": [] },
+  "input": {
+    "purpose": "Layout stress test",
+    "deck": { "title": "Northwind Financial Group × Amplitude: onboarding plan", "theme": "ink" },
+    "slides": [
+      { "layout": "title", "slots": { "eyebrow": "Prepared for Northwind Financial Group", "title": "Find where applicants stall and fix it before quarter end", "subtitle": "How product, marketing and data teams turn onboarding data into decisions they can defend", "presenter": "Sam Rivera-Thompson · Senior AE · December 2026" } },
+      { "layout": "agenda", "slots": { "title": "What we'll cover today", "items": ["What we heard from your onboarding product team", "Where applicants drop off across web and mobile", "How teams find, test and measure the fix", "What a first 90 days could look like together", "Questions, open risks and the decisions we need", "Next steps and owners on both sides of the table"] } },
+      { "layout": "section", "slots": { "number": "02", "title": "Where applicants drop off across channels" } },
+      { "layout": "statement", "slots": { "statement": "Your applicants aren't leaving at random: every drop-off has a step, a device and a reason.", "support": "When you can see all three in one place, the fix is usually obvious, and you can test it within the same sprint you found it." } },
+      { "layout": "stat", "slots": { "value": "40%", "label": "less time spent on ad hoc data requests from product teams", "context": "When product managers answer their own questions, the data team gets its roadmap back and decisions stop waiting.", "source": "Sample proof point, prototype only" } },
+      { "layout": "quote", "slots": { "quote": "We stopped arguing about what happened in onboarding and started fixing it. Our product managers now answer their own questions in minutes instead of weeks.", "name": "Jordan Lee-Castellanos", "role": "VP Product and Growth, Lumen Outfitters" } },
+      { "layout": "bullets", "slots": { "eyebrow": "How teams fix it in practice", "title": "Three moves that raise completion without adding headcount", "points": ["Find the exact step, device and channel where applicants leave the onboarding flow", "Watch the sessions behind the drop so the team sees the friction for themselves", "Test the fix behind a feature flag and measure the lift against completion", "Share one governed view of the results with product, marketing and data leaders"] } },
+      { "layout": "comparison", "slots": { "title": "From a ticket queue to answers your teams trust and act on", "left": { "label": "Today's workflow", "points": ["Two-week wait for every funnel or retention chart", "Debates over whose numbers are right in every review", "Changes ship without any measurement plan attached", "Insights live in slides that are stale the next week"] }, "right": { "label": "With Amplitude", "points": ["Funnels and retention charts in minutes, fully self-serve", "One governed set of events across every team", "Every change measured against completion automatically", "Live dashboards everyone can open and question"] } } },
+      { "layout": "media", "slots": { "title": "Every step of onboarding, on every device, in one view", "caption": "Onboarding funnel broken down by device, channel and campaign source, refreshed in real time as applicants act.", "media": "thermal-field" } },
+      { "layout": "closing", "slots": { "title": "Let's map your onboarding funnel", "cta": "A 30-minute working session with your onboarding product, marketing and data owners.", "contact": "sam.rivera-thompson@example.com · +1 555 0100" } }
+    ]
+  }
+}

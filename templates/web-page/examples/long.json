@@ -1,0 +1,55 @@
+{
+  "description": "Every slot at (or near) its limit: three stats and a long quote. Must still fit the frame.",
+  "expect": {
+    "valid": true,
+    "fit": "ok",
+    "gates": []
+  },
+  "input": {
+    "purpose": "Landing page for the experimentation campaign",
+    "product": "experiment",
+    "slots": {
+      "eyebrow": "Amplitude Experiment for product teams",
+      "headline": "Test every change before it reaches all of your customers",
+      "subhead": "Run experiments on the same events and cohorts you already trust, read results in plain language, and roll out the winners with confidence.",
+      "primary_cta": "Start an experiment",
+      "secondary_cta": "Read the playbook first",
+      "features_title": "From a hypothesis to a confident rollout, in one place",
+      "features": [
+        {
+          "title": "Built on your analytics",
+          "body": "Experiments use the same events and cohorts your team already trusts, so nobody has to rebuild a metric."
+        },
+        {
+          "title": "Results you can act on",
+          "body": "Clear readouts show what moved, by how much and how sure you can be, without a statistics degree."
+        },
+        {
+          "title": "Safe, gradual rollouts",
+          "body": "Feature flags let you release to a small group first, watch the metrics, then expand or roll back in a click."
+        }
+      ],
+      "stats": [
+        {
+          "value": "2x",
+          "label": "more experiments run per quarter"
+        },
+        {
+          "value": "18%",
+          "label": "lift in activation from tested onboarding"
+        },
+        {
+          "value": "3x",
+          "label": "faster time to insight for product teams"
+        }
+      ],
+      "quote": {
+        "text": "We used to ship and hope. Now every change goes out as an experiment, and our roadmap reviews are about results instead of opinions.",
+        "name": "Avery Morgan",
+        "role": "Director of Product Growth, sample customer"
+      },
+      "closing_headline": "Run your first experiment with an expert this week",
+      "closing_cta": "Start an experiment"
+    }
+  }
+}

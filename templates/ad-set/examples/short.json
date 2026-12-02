@@ -1,0 +1,13 @@
+{
+  "description": "Minimum content: headline and button only, on paper.",
+  "expect": { "valid": true, "fit": "ok", "gates": [] },
+  "input": {
+    "purpose": "Display test",
+    "slots": {
+      "campaign": "Display test",
+      "theme": "paper",
+      "headline": "Know what users do next",
+      "cta": "Learn more"
+    }
+  }
+}

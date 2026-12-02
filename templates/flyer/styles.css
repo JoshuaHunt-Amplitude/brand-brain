@@ -1,0 +1,110 @@
+/*
+  Flyer styles (US Letter). Tokens only: `npm test` fails on hex colors,
+  color functions or font names. Sized to read from a few steps away.
+*/
+
+@page { size: letter; margin: 0; }
+
+.fl-page {
+  --band-bg: var(--color-surface-accent);
+  --band-fg: var(--color-text-on-accent);
+  --band-fg-2: var(--color-gray-01);
+  --band-muted: var(--color-gray-02);
+  --band-graphic: var(--color-graphic-secondary);
+  --pad: var(--size-doc-margin);
+  width: var(--size-doc-width);
+  height: var(--size-doc-height);
+  box-sizing: border-box;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 580px minmax(0, 1fr) auto;
+  background: var(--color-surface-page);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-body);
+  position: relative;
+}
+.fl-page.theme-paper {
+  --band-bg: var(--color-surface-page);
+  --band-fg: var(--color-text-primary);
+  --band-fg-2: var(--color-text-secondary);
+  --band-muted: var(--color-text-muted);
+  --band-graphic: var(--color-graphic-primary);
+}
+
+:where(.fl-page) :where(h1, h2, p, ol, dl, dd, figure) { margin: 0; }
+
+/* ---------- Top band ---------- */
+.fl-band {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  row-gap: var(--space-5);
+  padding: var(--pad);
+  background: var(--band-bg);
+  color: var(--band-fg);
+  overflow: hidden;
+}
+.theme-paper .fl-band { border-bottom: var(--stroke-hairline) solid var(--color-line-hairline); }
+.fl-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.fl-logo { display: inline-flex; color: var(--band-fg); }
+.fl-logo svg { display: block; width: auto; height: var(--size-logo-web); }
+.fl-eyebrow, .fl-label, .fl-num, .fl-url, .fl-details dt {
+  font-family: var(--font-family-mono);
+  font-size: var(--type-web-eyebrow);
+  letter-spacing: var(--type-tracking-eyebrow);
+  text-transform: uppercase;
+}
+.fl-eyebrow { color: var(--band-muted); }
+.fl-visual { position: relative; min-height: 0; overflow: hidden; display: flex; justify-content: flex-end; }
+.fl-visual img, .fl-visual video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; border-radius: var(--radius-m); }
+.fl-mark { height: 100%; aspect-ratio: 1; color: var(--band-graphic); --graphic-stroke: var(--stroke-graphic-doc); }
+.fl-mark svg { display: block; width: 100%; height: 100%; }
+.fl-headline {
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--type-doc-poster);
+  line-height: var(--type-leading-tight);
+  letter-spacing: var(--type-tracking-display);
+  text-wrap: balance;
+}
+.fl-subhead {
+  margin-top: var(--space-4);
+  max-width: 34em;
+  font-size: var(--type-web-lede);
+  line-height: var(--type-leading-snug);
+  color: var(--band-fg-2);
+  text-wrap: pretty;
+}
+
+/* ---------- Body ---------- */
+.fl-body { display: grid; grid-template-columns: 1fr; column-gap: var(--space-7); padding: var(--space-6) var(--pad) var(--space-4); overflow: hidden; }
+.fl-body.has-details { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+.fl-label { color: var(--color-text-accent); margin-bottom: var(--space-4); }
+.fl-list { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
+.fl-list li {
+  display: grid;
+  grid-template-columns: 2.2em 1fr;
+  align-items: baseline;
+  padding-top: var(--space-3);
+  border-top: var(--stroke-hairline) solid var(--color-line-hairline);
+  font-size: var(--type-web-body);
+  line-height: var(--type-leading-snug);
+}
+.fl-num { color: var(--color-text-muted); }
+.fl-details { display: grid; align-content: start; gap: var(--space-4); padding-top: 32px; }
+.fl-detail { display: grid; gap: var(--space-1); padding-top: var(--space-3); border-top: var(--stroke-hairline) solid var(--color-line-hairline); }
+.fl-details dt { color: var(--color-text-muted); }
+.fl-details dd { font-size: var(--type-web-body); font-weight: var(--font-weight-semibold); line-height: var(--type-leading-snug); }
+
+/* ---------- Footer ---------- */
+.fl-foot { padding: 0 var(--pad) var(--space-6); display: grid; gap: var(--space-3); }
+.fl-cta-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: var(--stroke-strong) solid var(--color-text-primary);
+}
+.fl-cta { font-family: var(--font-family-display); font-weight: var(--font-weight-medium); font-size: var(--type-web-lede); line-height: var(--type-leading-snug); letter-spacing: var(--type-tracking-display); }
+.fl-url { color: var(--color-text-accent); white-space: nowrap; text-transform: none; letter-spacing: 0; }
+.fl-legal { font-size: var(--type-doc-small); color: var(--color-text-muted); }

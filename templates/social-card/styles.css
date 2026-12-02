@@ -1,0 +1,128 @@
+/*
+  Social card styles (1080 x 1080). Tokens only: `npm test` fails on hex
+  colors, color functions or font names. Text is sized for a phone, where the
+  card shows at about a third of its size.
+*/
+
+@page { size: 1080px 1080px; margin: 0; }
+
+.sc-page {
+  --bg: var(--color-surface-accent);
+  --fg: var(--color-text-on-accent);
+  --fg-2: var(--color-gray-01);
+  --muted: var(--color-gray-02);
+  --line: var(--color-line-inverse);
+  --graphic: var(--color-graphic-secondary);
+  --pad: 80px;
+  position: relative;
+  width: var(--size-social);
+  height: var(--size-social);
+  padding: var(--pad);
+  box-sizing: border-box;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  row-gap: var(--space-7);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-family-body);
+}
+.sc-page.theme-ink {
+  --bg: var(--color-surface-inverse);
+  --fg: var(--color-text-inverse);
+  --fg-2: var(--color-gray-02);
+  --muted: var(--color-gray-03);
+}
+.sc-page.theme-paper {
+  --bg: var(--color-surface-page);
+  --fg: var(--color-text-primary);
+  --fg-2: var(--color-text-secondary);
+  --muted: var(--color-text-muted);
+  --line: var(--color-line-hairline);
+  --graphic: var(--color-graphic-primary);
+}
+
+:where(.sc-page) :where(h1, p, figure) { margin: 0; }
+
+.sc-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); }
+.sc-logo { display: inline-flex; color: var(--fg); }
+.sc-logo svg { height: var(--size-logo-slide); width: auto; display: block; }
+.sc-eyebrow {
+  font-family: var(--font-family-mono);
+  font-size: var(--type-slide-eyebrow);
+  letter-spacing: var(--type-tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.sc-headline {
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--type-slide-display-m);
+  line-height: var(--type-leading-tight);
+  letter-spacing: var(--type-tracking-display);
+  text-wrap: balance;
+}
+.sc-support {
+  margin-top: var(--space-5);
+  font-size: var(--type-slide-lede);
+  line-height: var(--type-leading-snug);
+  color: var(--fg-2);
+  text-wrap: pretty;
+}
+
+/* Lower half: image, or stat + brand graphic */
+.sc-visual {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6);
+  overflow: hidden;
+}
+.sc-visual img, .sc-visual video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: var(--radius-m);
+}
+.sc-stat { display: grid; gap: var(--space-2); align-self: end; }
+.sc-stat-value {
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--type-slide-stat);
+  line-height: 0.82;
+  letter-spacing: var(--type-tracking-display);
+}
+.sc-stat-label { max-width: 11em; font-size: var(--type-slide-small); line-height: var(--type-leading-snug); color: var(--fg-2); }
+.sc-mark {
+  height: 100%;
+  aspect-ratio: 1;
+  max-width: 100%;
+  margin-left: auto;
+  color: var(--graphic);
+  --graphic-stroke: var(--stroke-graphic-slide);
+}
+.sc-mark svg { width: 100%; height: 100%; display: block; }
+
+.sc-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: var(--stroke-hairline) solid var(--line);
+}
+.sc-cta { font-size: var(--type-slide-small); font-weight: var(--font-weight-medium); }
+.sc-handle {
+  margin-left: auto;
+  font-family: var(--font-family-mono);
+  font-size: var(--type-slide-eyebrow);
+  letter-spacing: var(--type-tracking-eyebrow);
+  color: var(--muted);
+}

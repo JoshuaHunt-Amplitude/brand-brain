@@ -1,0 +1,154 @@
+/*
+  Deck player styles (inlined into deck outputs). The 1920 x 1080 stage is
+  scaled to fit the window by deck.js. Motion values are tokens.
+*/
+
+/* ---------- Screen: one slide at a time ---------- */
+@media screen {
+  html.bb-deck body { background: var(--color-ui-canvas); overflow: hidden; height: 100vh; }
+  .deck { position: fixed; left: 0; right: 0; top: 0; bottom: 0; }
+  .deck-stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--size-slide-width);
+    height: var(--size-slide-height);
+    transform: translate(-50%, -50%) scale(var(--deck-scale, 0.5));
+    transform-origin: center;
+  }
+  .deck-stage .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--motion-duration-base) var(--motion-ease-in-out), visibility 0s linear var(--motion-duration-base);
+  }
+  .deck-stage .slide.is-active { opacity: 1; visibility: visible; transition-delay: 0s; z-index: 1; }
+
+  /* Reveal: elements rise in, one after another (order = position in the layout). */
+  .slide [data-reveal] {
+    opacity: 0;
+    transform: translateY(var(--motion-distance));
+    transition:
+      opacity var(--motion-duration-base) var(--motion-ease-out),
+      transform var(--motion-duration-slow) var(--motion-ease-out);
+    transition-delay: calc(var(--reveal-i, 0) * var(--motion-stagger) + var(--motion-duration-fast));
+  }
+  .slide.is-active [data-reveal] { opacity: 1; transform: none; }
+
+  /* The Lissajous draws itself in. */
+  .slide .bb-lissajous path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset calc(var(--motion-duration-slow) * 3) var(--motion-ease-in-out) var(--motion-duration-fast); }
+  .slide.is-active .bb-lissajous path { stroke-dashoffset: 0; }
+
+  /* While editing, in the hub, or for reduced motion: no motion. */
+  html.bb-editing .slide [data-reveal],
+  html[data-mode="hub"] .slide [data-reveal] { opacity: 1; transform: none; transition: none; }
+  html.bb-editing .slide .bb-lissajous path,
+  html[data-mode="hub"] .slide .bb-lissajous path { stroke-dashoffset: 0; transition: none; }
+
+  /* ---------- Overview grid ---------- */
+  html.bb-overview body { overflow: auto; height: auto; }
+  html.bb-overview .deck { position: static; padding: calc(56px + var(--space-5)) var(--space-5) var(--space-5); }
+  html.bb-overview .deck-stage {
+    position: static;
+    transform: none;
+    width: auto;
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: var(--space-5);
+  }
+  html.bb-overview .deck-stage .slide {
+    position: relative;
+    inset: auto;
+    opacity: 1;
+    visibility: visible;
+    zoom: 0.1875;
+    cursor: pointer;
+    transition: none;
+    outline: calc(var(--stroke-strong) * 6) solid transparent;
+  }
+  html.bb-overview .deck-stage .slide.is-active { outline-color: var(--color-core-phosphor-blue); }
+  html.bb-overview .slide [data-reveal] { opacity: 1; transform: none; transition: none; }
+  html.bb-overview .slide .bb-lissajous path { stroke-dashoffset: 0; transition: none; }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+  .slide [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .slide .bb-lissajous path { stroke-dashoffset: 0 !important; transition: none !important; }
+  .deck-stage .slide { transition: none !important; }
+}
+
+/* ---------- Controls + notes (screen only) ---------- */
+.bb-deck-controls {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--color-ui-line-strong);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-ui-raised) 90%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: 0 16px 32px -12px var(--color-ui-shadow);
+  color: var(--color-ui-text);
+  font: var(--font-weight-medium) 13px/1 var(--font-family-body);
+  opacity: 0.6;
+  transition: opacity var(--motion-duration-fast);
+}
+.bb-deck-controls:hover, .bb-deck-controls:focus-within { opacity: 1; }
+.bb-deck-controls button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.bb-deck-controls button:hover { background: var(--color-ui-hover); }
+.bb-deck-controls button[aria-pressed="true"] { background: var(--color-ui-selected); box-shadow: inset 0 0 0 1px var(--color-ui-accent-text); }
+.bb-deck-controls button:focus-visible { outline: var(--stroke-strong) solid var(--color-ui-accent-text); outline-offset: 1px; }
+.bb-deck-count { padding: 0 var(--space-2); min-width: 5ch; color: var(--color-ui-text-secondary); font-variant-numeric: tabular-nums; text-align: center; }
+.bb-notes-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 800;
+  max-height: 28vh;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: var(--space-4) var(--space-6) calc(var(--space-8) + var(--space-2));
+  background: var(--color-ui-base);
+  color: var(--color-ui-text);
+  border-top: var(--stroke-hairline) solid var(--color-ui-line-strong);
+  font: var(--font-weight-regular) 16px/1.5 var(--font-family-body);
+  white-space: pre-line;
+}
+.bb-notes-panel h4 { margin: 0 0 var(--space-2); font: var(--font-weight-medium) 12px/1 var(--font-family-body); color: var(--color-ui-text-muted); }
+html:not(.bb-notes) .bb-notes-panel { display: none; }
+html.bb-presenting .bb-toolbar { display: none; }
+html[data-mode="hub"] .bb-deck-controls { display: none; }
+
+/* ---------- Print: every slide becomes a 1920 x 1080 page ---------- */
+@media print {
+  html.bb-deck body { background: none; overflow: visible; height: auto; }
+  .deck, .deck-stage { position: static !important; transform: none !important; width: auto !important; height: auto !important; }
+  .deck-stage .slide {
+    position: relative !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    zoom: 1 !important;
+    break-after: page;
+    transition: none !important;
+  }
+  .deck-stage .slide:last-child { break-after: auto; }
+  .slide [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .slide .bb-lissajous path { stroke-dashoffset: 0 !important; transition: none !important; }
+}

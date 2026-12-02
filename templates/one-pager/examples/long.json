@@ -1,0 +1,55 @@
+{
+  "description": "Every slot at (or near) its maximum length. Must still fit the page: this is how the limits in schema.json are tuned.",
+  "expect": {
+    "valid": true,
+    "fit": "ok",
+    "gates": []
+  },
+  "input": {
+    "purpose": "Account plan leave-behind",
+    "slots": {
+      "target_name": "Northwind Financial Group of America",
+      "eyebrow": "Prepared for the Northwind digital banking team",
+      "headline": "See where new account holders stall, and fix it before quarter end",
+      "subhead": "Amplitude Analytics shows every step of digital onboarding across web and mobile, so your product team can find the drop-off, test a fix, and measure it.",
+      "challenge": "Northwind's digital applications are growing quickly across web and mobile, but completion rates haven't kept up. Product teams can see that applicants leave, not where or why. Every answer means a ticket to the data team, a two-week wait, and a debate about whose numbers are right before anyone can act.",
+      "hero_image": "retention-curves",
+      "solution_points": [
+        {
+          "title": "Find the drop-off in onboarding",
+          "body": "Funnels show exactly which onboarding step loses applicants, broken down by device, channel and campaign source."
+        },
+        {
+          "title": "Answers in minutes, not weeks",
+          "body": "Product managers build their own funnels and retention charts without filing a data request or learning SQL."
+        },
+        {
+          "title": "Prove what actually worked",
+          "body": "Tie every onboarding change to completion and retention, so wins are easy to show to leadership each quarter."
+        }
+      ],
+      "stats": [
+        {
+          "value": "3x",
+          "label": "faster time to insight for product teams"
+        },
+        {
+          "value": "40%",
+          "label": "less time spent on ad hoc data requests"
+        },
+        {
+          "value": "18%",
+          "label": "lift in activation from tested onboarding"
+        }
+      ],
+      "quote": {
+        "text": "We stopped arguing about what happened in onboarding and started fixing it. Our product teams now answer their own questions in minutes.",
+        "name": "Jordan Lee-Castellanos",
+        "role": "VP Product and Growth, Lumen Outfitters"
+      },
+      "cta": "Let's map your onboarding funnel together in a 30-minute work session.",
+      "cta_link": "amplitude.com/demo/financial-services",
+      "prepared_by": "Sam Rivera-Thompson, Senior Account Executive, East"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "description": "A typical campaign landing page: hero, three features, two approved stats, a quote and a closing ask.",
+  "expect": { "valid": true, "fit": "ok", "gates": [] },
+  "input": {
+    "purpose": "Landing page for the Q1 product analytics campaign",
+    "product": "analytics",
+    "slots": {
+      "eyebrow": "Amplitude Analytics",
+      "headline": "See where customers drop off, and fix it this quarter",
+      "subhead": "Amplitude shows every step customers take in your product, so your team can find the drop-off and test the fix in days.",
+      "primary_cta": "Get a demo",
+      "secondary_cta": "See how it works",
+      "hero_image": "funnel-chart",
+      "features_title": "Everything you need to find the drop-off",
+      "features": [
+        { "title": "Find the drop-off", "body": "Funnels show exactly which step loses customers, by device, channel and plan." },
+        { "title": "Answers in minutes", "body": "Product managers build their own charts, without waiting in a queue for a data request." },
+        { "title": "Prove what worked", "body": "Tie every change to the metric it moved, so the wins are easy to show." }
+      ],
+      "stats": [
+        { "value": "3x", "label": "faster time to insight for product teams" },
+        { "value": "40%", "label": "less time spent on ad hoc data requests" }
+      ],
+      "quote": { "text": "We stopped arguing about what happened in onboarding and started fixing it.", "name": "Jordan Lee", "role": "VP Product, sample customer" },
+      "closing_headline": "Find your biggest drop-off this week",
+      "closing_cta": "Get a demo"
+    }
+  }
+}

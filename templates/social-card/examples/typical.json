@@ -1,0 +1,17 @@
+{
+  "description": "A typical post: blue background, a headline, a support line and an approved stat.",
+  "expect": { "valid": true, "fit": "ok", "gates": [] },
+  "input": {
+    "purpose": "LinkedIn post for the product analytics series",
+    "slots": {
+      "theme": "blue",
+      "eyebrow": "Product analytics",
+      "headline": "Find the step where customers quietly leave",
+      "support": "Funnels show every drop-off, by device and channel.",
+      "stat_value": "3x",
+      "stat_label": "faster time to insight for product teams",
+      "cta": "See how funnels work",
+      "handle": "amplitude.com"
+    }
+  }
+}

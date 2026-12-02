@@ -1,0 +1,36 @@
+{
+  "description": "Event material. The events review gate must fire: DRAFT watermark and PDF export blocked.",
+  "expect": {
+    "valid": true,
+    "fit": "ok",
+    "gates": [
+      "events"
+    ]
+  },
+  "input": {
+    "purpose": "Handout for our booth at a fintech summit",
+    "slots": {
+      "theme": "blue",
+      "eyebrow": "Visit us at booth 214",
+      "headline": "See your onboarding funnel in five minutes",
+      "subhead": "Stop by our booth for a live walkthrough built around your own onboarding questions.",
+      "highlights": [
+        "See where new account holders stall during sign-up",
+        "Watch the sessions behind the biggest drop-off",
+        "Leave with a plan to test the fix this quarter"
+      ],
+      "details": [
+        {
+          "label": "Where",
+          "value": "Booth 214, main hall"
+        },
+        {
+          "label": "When",
+          "value": "Both days, 9:00 AM to 5:00 PM"
+        }
+      ],
+      "cta": "Scan your badge at the booth for a follow-up",
+      "url": "amplitude.com/fintech"
+    }
+  }
+}

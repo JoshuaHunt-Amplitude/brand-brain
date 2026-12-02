@@ -1,0 +1,145 @@
+/*
+  Ad set artboard. Tokens only for color and type; ad dimensions are the
+  standard IAB / social sizes in pixels, which are part of the layout.
+*/
+
+@page { size: 1920px 1010px; margin: 0; }
+
+.ad-board {
+  position: relative;
+  width: 1920px;
+  height: 1010px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--color-surface-sunken);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-body);
+  /* Colors inside the ads follow the chosen theme */
+  --ad-bg: var(--color-surface-accent);
+  --ad-fg: var(--color-text-on-accent);
+  --ad-fg-2: var(--color-gray-01);
+  --ad-graphic: var(--color-graphic-secondary);
+  --ad-btn-bg: var(--color-surface-page);
+  --ad-btn-fg: var(--color-text-accent);
+}
+.ad-board.theme-ink {
+  --ad-bg: var(--color-surface-inverse);
+  --ad-fg: var(--color-text-inverse);
+  --ad-fg-2: var(--color-gray-02);
+  --ad-btn-bg: var(--color-surface-accent);
+  --ad-btn-fg: var(--color-text-on-accent);
+}
+.ad-board.theme-paper {
+  --ad-bg: var(--color-surface-page);
+  --ad-fg: var(--color-text-primary);
+  --ad-fg-2: var(--color-text-secondary);
+  --ad-graphic: var(--color-graphic-primary);
+  --ad-btn-bg: var(--color-surface-accent);
+  --ad-btn-fg: var(--color-text-on-accent);
+}
+
+:where(.ad-board) :where(h2, p, figure) { margin: 0; }
+
+.ad-board-head {
+  position: absolute;
+  left: 64px;
+  right: 64px;
+  top: 48px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+.ad-board-title {
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--type-web-title);
+  letter-spacing: var(--type-tracking-display);
+}
+.ad-board-meta, .ad-label {
+  font-family: var(--font-family-mono);
+  font-size: var(--type-web-eyebrow);
+  letter-spacing: var(--type-tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Placement on the artboard ---------- */
+.ad-cell { position: absolute; display: grid; gap: var(--space-3); }
+.ad-cell-a { left: 64px; top: 128px; }
+.ad-cell-b { left: 1328px; top: 128px; }
+.ad-cell-e { left: 1328px; top: 446px; }
+.ad-cell-c { left: 1696px; top: 128px; }
+.ad-cell-d { left: 64px; top: 824px; }
+
+/* ---------- Shared ad styles ---------- */
+.ad {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--ad-bg);
+  color: var(--ad-fg);
+  box-shadow: 0 0 0 var(--stroke-hairline) var(--color-line-hairline);
+}
+.ad-logo { display: inline-flex; color: var(--ad-fg); }
+.ad-logo svg { display: block; width: auto; height: var(--size-logo-doc); }
+.ad-headline {
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--type-leading-snug);
+  letter-spacing: var(--type-tracking-display);
+  text-wrap: balance;
+}
+.ad-cta {
+  justify-self: start;
+  align-self: end;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-s);
+  background: var(--ad-btn-bg);
+  color: var(--ad-btn-fg);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--type-web-small);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.ad-mark { color: var(--ad-graphic); --graphic-stroke: var(--stroke-graphic-slide); }
+.ad-mark svg { display: block; width: 100%; height: 100%; }
+
+/* 1200 x 628 */
+.ad-a { width: 1200px; height: 628px; display: grid; grid-template-columns: minmax(0, 1fr) 480px; }
+.ad-a-text { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; row-gap: var(--space-5); padding: 56px; }
+.ad-a .ad-logo svg { height: var(--size-logo-web); }
+.ad-a .ad-headline { align-self: end; font-size: var(--type-slide-title); line-height: var(--type-leading-tight); }
+.ad-a .ad-support { font-size: var(--type-web-lede); line-height: var(--type-leading-snug); color: var(--ad-fg-2); }
+.ad-a .ad-cta { margin-top: var(--space-3); font-size: var(--type-web-body); padding: var(--space-3) var(--space-5); }
+.ad-a-media { position: relative; display: grid; place-items: center; padding: 48px; overflow: hidden; }
+.ad-a-media img, .ad-c-media img, .ad-a-media video, .ad-c-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.ad-a-media .ad-mark { width: 100%; aspect-ratio: 1; }
+
+/* 300 x 250 */
+.ad-b { width: 300px; height: 250px; padding: 20px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; row-gap: var(--space-3); }
+.ad-b-top { display: flex; align-items: center; justify-content: space-between; }
+.ad-b .ad-logo svg { height: 16px; }
+.ad-mark-sm { width: 40px; height: 40px; }
+.ad-b .ad-headline { align-self: end; font-size: var(--type-web-title); }
+
+/* 320 x 50 */
+.ad-e { width: 320px; height: 50px; padding: 0 var(--space-2) 0 var(--space-3); display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-2); }
+.ad-logo-mark { width: 28px; height: 28px; color: var(--ad-graphic); --graphic-stroke: var(--stroke-graphic-slide); }
+.ad-logo-mark svg { width: 100%; height: 100%; }
+.ad-e .ad-headline { font-size: var(--type-web-small); line-height: 1.15; }
+.ad-e .ad-cta { align-self: center; padding: var(--space-1) var(--space-2); font-size: var(--type-web-eyebrow); }
+
+/* 160 x 600 */
+.ad-c { width: 160px; height: 600px; padding: 18px 16px; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; row-gap: var(--space-4); }
+.ad-c .ad-logo svg { height: 16px; }
+.ad-c .ad-headline { font-size: var(--type-web-title); }
+.ad-c-media { position: relative; margin: 0 -16px; display: grid; place-items: center; overflow: hidden; }
+.ad-c-media .ad-mark { width: 120px; height: 120px; }
+.ad-c .ad-cta { justify-self: stretch; padding: var(--space-2); text-align: center; white-space: normal; }
+
+/* 728 x 90 */
+.ad-d { width: 728px; height: 90px; padding: 0 var(--space-5); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-5); }
+.ad-d .ad-logo svg { height: 18px; }
+.ad-d .ad-headline { font-size: var(--type-web-title); line-height: 1.1; }
+.ad-d .ad-cta { align-self: center; }

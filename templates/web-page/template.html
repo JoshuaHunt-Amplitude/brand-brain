@@ -1,0 +1,77 @@
+<!--
+  Landing page draft (1440 x 2560 frame). Brand-owned: the AI only fills
+  slots. Navigation, footer and legal text are fixed here by the web team.
+-->
+<article class="wp-page page" data-region="page">
+
+  <nav class="wp-nav" aria-label="Site">
+    <span class="wp-logo" aria-label="Amplitude">{{{brand.logo}}}</span>
+    <ul class="wp-links"><li>Platform</li><li>Solutions</li><li>Customers</li><li>Resources</li><li>Pricing</li></ul>
+    <span class="wp-nav-btn">Get a demo</span>
+  </nav>
+
+  <section class="wp-hero" data-region="hero">
+    <div class="wp-hero-text">
+      {{#eyebrow}}<p class="wp-eyebrow" data-slot="eyebrow">{{eyebrow}}</p>{{/eyebrow}}
+      <h1 class="wp-headline" data-slot="headline" data-fit-lines="3"
+          data-fit-steps="var(--type-web-stat)|var(--type-slide-title)|var(--type-web-headline)">{{headline}}</h1>
+      <p class="wp-subhead" data-slot="subhead">{{subhead}}</p>
+      <div class="wp-actions">
+        <span class="wp-btn" data-slot="primary_cta">{{primary_cta}}</span>
+        {{#secondary_cta}}<span class="wp-link" data-slot="secondary_cta">{{secondary_cta}}</span>{{/secondary_cta}}
+      </div>
+    </div>
+    <figure class="wp-hero-media" data-slot-image="hero_image" data-slot-label="Hero image">
+      {{#hero_image.src}}<img src="{{hero_image.src}}" alt="{{hero_image.alt}}">{{/hero_image.src}}
+      {{^hero_image.src}}<div class="wp-mark">{{{graphic.mark}}}</div>{{/hero_image.src}}
+    </figure>
+  </section>
+
+  <section class="wp-features" data-region="features">
+    <h2 class="wp-section-title" data-slot="features_title">{{features_title}}</h2>
+    <ol class="wp-feature-list">
+      {{#features}}
+      <li class="wp-feature">
+        <span class="wp-feature-num">0{{@number}}</span>
+        <h3 class="wp-feature-title" data-slot="features.{{@index}}.title">{{title}}</h3>
+        <p class="wp-feature-body" data-slot="features.{{@index}}.body">{{body}}</p>
+      </li>
+      {{/features}}
+    </ol>
+  </section>
+
+  {{#has_stats}}
+  <section class="wp-stats" data-region="stats">
+    <dl class="wp-stat-list" data-count="{{stats_count}}">
+      {{#stats}}
+      <div class="wp-stat">
+        <dt class="wp-stat-value" data-slot="stats.{{@index}}.value">{{value}}</dt>
+        <dd class="wp-stat-label" data-slot="stats.{{@index}}.label">{{label}}</dd>
+      </div>
+      {{/stats}}
+    </dl>
+  </section>
+  {{/has_stats}}
+
+  {{#quote}}
+  <section class="wp-quote" data-region="quote">
+    <blockquote>
+      <p class="wp-quote-text" data-slot="quote.text">{{text}}</p>
+      <footer class="wp-quote-by"><span data-slot="quote.name">{{name}}</span> · <span data-slot="quote.role">{{role}}</span></footer>
+    </blockquote>
+  </section>
+  {{/quote}}
+
+  <section class="wp-closing" data-region="closing">
+    <h2 class="wp-closing-title" data-slot="closing_headline">{{closing_headline}}</h2>
+    <span class="wp-btn wp-btn-inverse" data-slot="closing_cta">{{closing_cta}}</span>
+    <div class="wp-closing-mark">{{{graphic.mark}}}</div>
+  </section>
+
+  <footer class="wp-footer">
+    <span class="wp-logo wp-logo-sm" aria-label="Amplitude">{{{brand.logo}}}</span>
+    <span class="wp-legal">© 2026 Amplitude, Inc. All rights reserved.</span>
+    <span class="wp-foot-links">Privacy · Terms · Security</span>
+  </footer>
+
+</article>

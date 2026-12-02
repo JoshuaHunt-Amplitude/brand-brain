@@ -1,0 +1,82 @@
+<!--
+  Ad set artboard (1920 x 1010): one message, five standard sizes. Brand-owned:
+  the AI only fills slots. Each ad is its own data-region, so the fit check
+  reports exactly which size overflows.
+-->
+<article class="ad-board page theme-{{theme}}" data-region="artboard">
+
+  <header class="ad-board-head">
+    <p class="ad-board-title" data-slot="campaign">{{campaign}}</p>
+    <p class="ad-board-meta">Ad set · 5 sizes · one PNG per size on export</p>
+  </header>
+
+  <!-- 1200 x 628: LinkedIn, Meta -->
+  <section class="ad-cell ad-cell-a">
+    <p class="ad-label">1200 × 628 · LinkedIn, Meta</p>
+    <div class="ad ad-a" data-region="1200x628">
+      <div class="ad-a-text">
+        <span class="ad-logo">{{{brand.logo}}}</span>
+        <h2 class="ad-headline" data-slot="headline" data-fit-lines="3"
+            data-fit-steps="var(--type-web-headline)|var(--type-doc-display-l)">{{headline}}</h2>
+        {{#support}}<p class="ad-support" data-slot="support">{{support}}</p>{{/support}}
+        <p class="ad-cta" data-slot="cta">{{cta}}</p>
+      </div>
+      <figure class="ad-a-media" data-slot-image="image" data-slot-label="Image">
+        {{#image.src}}<img src="{{image.src}}" alt="{{image.alt}}">{{/image.src}}
+        {{^image.src}}<div class="ad-mark">{{{graphic.mark}}}</div>{{/image.src}}
+      </figure>
+    </div>
+  </section>
+
+  <!-- 300 x 250: medium rectangle -->
+  <section class="ad-cell ad-cell-b">
+    <p class="ad-label">300 × 250 · display</p>
+    <div class="ad ad-b" data-region="300x250">
+      <div class="ad-b-top">
+        <span class="ad-logo">{{{brand.logo}}}</span>
+        <span class="ad-mark ad-mark-sm">{{{graphic.mark}}}</span>
+      </div>
+      <h2 class="ad-headline" data-slot="headline" data-fit-lines="4"
+          data-fit-steps="var(--type-web-title)|var(--type-web-lede)|var(--type-web-body)">{{headline}}</h2>
+      <p class="ad-cta" data-slot="cta">{{cta}}</p>
+    </div>
+  </section>
+
+  <!-- 320 x 50: mobile banner -->
+  <section class="ad-cell ad-cell-e">
+    <p class="ad-label">320 × 50 · mobile</p>
+    <div class="ad ad-e" data-region="320x50">
+      <span class="ad-logo ad-logo-mark">{{{graphic.mark}}}</span>
+      <h2 class="ad-headline" data-slot="headline" data-fit-lines="2"
+          data-fit-steps="var(--type-web-eyebrow)|var(--type-doc-title)">{{headline}}</h2>
+      <p class="ad-cta" data-slot="cta">{{cta}}</p>
+    </div>
+  </section>
+
+  <!-- 160 x 600: skyscraper -->
+  <section class="ad-cell ad-cell-c">
+    <p class="ad-label">160 × 600</p>
+    <div class="ad ad-c" data-region="160x600">
+      <span class="ad-logo">{{{brand.logo}}}</span>
+      <h2 class="ad-headline" data-slot="headline" data-fit-lines="6"
+          data-fit-steps="var(--type-web-lede)|var(--type-web-body)">{{headline}}</h2>
+      <figure class="ad-c-media" data-slot-image="image" data-slot-label="Image">
+        {{#image.src}}<img src="{{image.src}}" alt="{{image.alt}}">{{/image.src}}
+        {{^image.src}}<div class="ad-mark">{{{graphic.mark}}}</div>{{/image.src}}
+      </figure>
+      <p class="ad-cta" data-slot="cta">{{cta}}</p>
+    </div>
+  </section>
+
+  <!-- 728 x 90: leaderboard -->
+  <section class="ad-cell ad-cell-d">
+    <p class="ad-label">728 × 90 · leaderboard</p>
+    <div class="ad ad-d" data-region="728x90">
+      <span class="ad-logo">{{{brand.logo}}}</span>
+      <h2 class="ad-headline" data-slot="headline" data-fit-lines="2"
+          data-fit-steps="var(--type-web-lede)|var(--type-web-body)">{{headline}}</h2>
+      <p class="ad-cta" data-slot="cta">{{cta}}</p>
+    </div>
+  </section>
+
+</article>

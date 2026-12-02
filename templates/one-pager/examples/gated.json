@@ -1,0 +1,19 @@
+{
+  "description": "Event material. The events review gate must fire: DRAFT watermark and PDF export blocked.",
+  "expect": { "valid": true, "fit": "ok", "gates": ["events"] },
+  "input": {
+    "purpose": "Handout for our booth at a fintech conference",
+    "slots": {
+      "target_name": "FinServ Summit attendees",
+      "headline": "See where new customers stall, and fix it this quarter",
+      "subhead": "Amplitude Analytics shows every step of digital onboarding, so product teams can find the drop-off and test the fix.",
+      "challenge": "Digital applications are growing across the industry, but completion hasn't kept up. Teams can see that applicants leave, not where or why.",
+      "solution_points": [
+        { "title": "Find the drop-off", "body": "Funnels show exactly which onboarding step loses applicants, by device and channel." },
+        { "title": "Answers in minutes", "body": "Product managers build their own charts, without waiting on a data request." },
+        { "title": "Prove what worked", "body": "Tie every onboarding change to completion, so wins are easy to show." }
+      ],
+      "cta": "Visit our booth for a live demo."
+    }
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "$status": "SAMPLE MESSAGING. Written for the Brand Brain prototype, not approved copy. Every proof point is marked sample: true, and the brand checker flags them. Replace this file with the approved messaging (or wire up the messaging Google Doc connector).",
+  "lastUpdated": "2026-12-01",
+  "source": "brand/messaging/messaging.json (local sample file)",
+
+  "company": {
+    "name": "Amplitude",
+    "oneLiner": "Amplitude helps teams understand what customers do in their product, and act on it.",
+    "boilerplate": "Amplitude is a digital analytics platform. Teams use it to see how customers use their products, test changes, and turn insight into action."
+  },
+
+  "products": {
+    "analytics": {
+      "name": "Amplitude Analytics",
+      "oneLiner": "See exactly how customers move through your product.",
+      "valueProps": [
+        { "title": "Answers in minutes", "body": "Build funnels, retention and journey charts without waiting on a data team." },
+        { "title": "One source of truth", "body": "Product, marketing and data teams work from the same trusted events." },
+        { "title": "Find the why", "body": "Go from a drop in a chart to the users and sessions behind it." }
+      ],
+      "proofPoints": [
+        { "value": "3x", "label": "faster time to insight for product teams", "sample": true },
+        { "value": "40%", "label": "less time spent on ad hoc data requests", "sample": true }
+      ]
+    },
+    "experiment": {
+      "name": "Amplitude Experiment",
+      "oneLiner": "Test every change and ship the ones that work.",
+      "valueProps": [
+        { "title": "Built on your analytics", "body": "Experiments use the same events and cohorts you already trust." },
+        { "title": "Results you can act on", "body": "Clear readouts show what won, by how much, and for whom." },
+        { "title": "Safe rollouts", "body": "Feature flags let you release gradually and roll back in a click." }
+      ],
+      "proofPoints": [
+        { "value": "2x", "label": "more experiments run per quarter", "sample": true },
+        { "value": "18%", "label": "lift in activation from tested onboarding changes", "sample": true }
+      ]
+    },
+    "session-replay": {
+      "name": "Session Replay",
+      "oneLiner": "Watch the moments behind the metrics.",
+      "valueProps": [
+        { "title": "From chart to session", "body": "Jump from any funnel step straight to the replays behind it." },
+        { "title": "Fix friction faster", "body": "See rage clicks and dead ends without reproducing bugs by hand." },
+        { "title": "Privacy by default", "body": "Sensitive fields are masked before anything leaves the browser." }
+      ],
+      "proofPoints": [
+        { "value": "50%", "label": "faster bug triage", "sample": true }
+      ]
+    },
+    "guides-and-surveys": {
+      "name": "Guides and Surveys",
+      "oneLiner": "Guide users and hear from them, right in your product.",
+      "valueProps": [
+        { "title": "Target the right moment", "body": "Trigger guides from real behavior, not guesswork." },
+        { "title": "Close the loop", "body": "Measure every guide's impact in the same place you track adoption." },
+        { "title": "No-code changes", "body": "Product and marketing teams ship in-app messages without a release." }
+      ],
+      "proofPoints": [
+        { "value": "25%", "label": "higher feature adoption after guided onboarding", "sample": true }
+      ]
+    },
+    "ai-agents": {
+      "name": "Amplitude AI Agents",
+      "oneLiner": "Agents that watch your product data and tell you what to do next.",
+      "valueProps": [
+        { "title": "Always watching", "body": "Agents monitor key flows and flag what changed, and why." },
+        { "title": "Recommendations, not reports", "body": "Each insight comes with a suggested next step." },
+        { "title": "Grounded in your data", "body": "Every answer links back to the charts and sessions behind it." }
+      ],
+      "proofPoints": [
+        { "value": "10h", "label": "saved per analyst each week", "sample": true }
+      ]
+    }
+  },
+
+  "personas": {
+    "product-manager": {
+      "name": "Product manager",
+      "cares": ["Activation and retention", "Shipping the right thing", "Proving impact"],
+      "pains": ["Waiting on data teams for answers", "Debating opinions instead of evidence", "Not knowing why a metric moved"],
+      "use": ["evidence", "ship", "users", "impact"],
+      "avoid": ["dashboards for their own sake", "data jargon"],
+      "angle": "Help them decide faster and prove what worked."
+    },
+    "marketer": {
+      "name": "Growth or lifecycle marketer",
+      "cares": ["Conversion", "Campaign ROI", "Personalization"],
+      "pains": ["Attribution that stops at the signup", "Audiences that go stale", "Disconnected tools"],
+      "use": ["customers", "journeys", "conversion", "audiences"],
+      "avoid": ["engineering detail"],
+      "angle": "Connect campaigns to what customers do after they arrive."
+    },
+    "data-leader": {
+      "name": "Data or analytics leader",
+      "cares": ["Trustworthy data", "Self-serve without chaos", "Governance"],
+      "pains": ["Endless ad hoc requests", "Metric definitions that drift", "Shadow spreadsheets"],
+      "use": ["governed", "trusted", "self-serve", "warehouse"],
+      "avoid": ["claims that skip data quality"],
+      "angle": "Give teams self-serve answers on data the data team trusts."
+    },
+    "executive": {
+      "name": "Executive buyer",
+      "cares": ["Growth", "Efficiency", "Consolidating tools"],
+      "pains": ["Too many tools", "Slow decisions", "Unclear ROI from data spend"],
+      "use": ["growth", "outcomes", "one platform"],
+      "avoid": ["feature lists", "how-it-works detail"],
+      "angle": "One platform that connects product behavior to business outcomes."
+    }
+  },
+
+  "industries": {
+    "financial-services": {
+      "name": "Financial services",
+      "context": "Digital onboarding and trust drive growth; compliance shapes every change.",
+      "hooks": ["Find where applicants drop out of onboarding", "Test changes safely inside compliance guardrails"],
+      "watchouts": ["Never imply compliance certifications without legal review"]
+    },
+    "retail-ecommerce": {
+      "name": "Retail and ecommerce",
+      "context": "Conversion, basket size and repeat purchase are the core metrics.",
+      "hooks": ["See exactly where carts are abandoned", "Personalize journeys from real browsing behavior"],
+      "watchouts": ["Avoid pricing claims"]
+    },
+    "media-entertainment": {
+      "name": "Media and entertainment",
+      "context": "Engagement and subscription retention decide the business.",
+      "hooks": ["Know which content keeps subscribers coming back", "Spot churn signals before renewal"],
+      "watchouts": []
+    },
+    "b2b-saas": {
+      "name": "B2B software",
+      "context": "Product-led growth, trial conversion and account expansion.",
+      "hooks": ["Show which features turn trials into paid accounts", "Find accounts ready to expand"],
+      "watchouts": []
+    }
+  }
+}

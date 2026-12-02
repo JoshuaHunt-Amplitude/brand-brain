@@ -1,0 +1,11 @@
+{
+  "description": "Minimum content: a headline only, on paper. The brand graphic fills the space.",
+  "expect": { "valid": true, "fit": "ok", "gates": [] },
+  "input": {
+    "purpose": "Quick post for the blog",
+    "slots": {
+      "theme": "paper",
+      "headline": "Ship the change, then measure it"
+    }
+  }
+}

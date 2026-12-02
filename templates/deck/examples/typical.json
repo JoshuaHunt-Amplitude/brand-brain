@@ -1,0 +1,22 @@
+{
+  "description": "A typical 9-slide customer deck using most layouts.",
+  "expect": { "valid": true, "fit": "ok", "gates": [] },
+  "input": {
+    "purpose": "Second meeting with Northwind Bank's product team",
+    "product": "analytics",
+    "persona": "product manager",
+    "industry": "financial services",
+    "deck": { "title": "Northwind × Amplitude", "theme": "paper" },
+    "slides": [
+      { "layout": "title", "slots": { "eyebrow": "Prepared for Northwind Bank", "title": "Find the drop-off, fix it this quarter", "subtitle": "How product teams turn onboarding data into decisions", "presenter": "Sam Rivera · December 2026" }, "notes": "Thank them for the time. Recap what we heard in discovery: onboarding completion is the priority for the next two quarters." },
+      { "layout": "agenda", "slots": { "items": ["What we heard", "Where applicants drop off", "How teams fix it", "What it looks like", "Next steps"] }, "notes": "Keep this quick. Ask if anything is missing." },
+      { "layout": "statement", "slots": { "statement": "Your applicants aren't leaving at random.", "support": "Every drop-off has a step, a device and a reason. You can see all three." }, "notes": "Pause here. This is the core idea: drop-off is findable and fixable." },
+      { "layout": "stat", "slots": { "value": "3x", "label": "faster time to insight for product teams", "context": "When product managers answer their own questions, decisions stop waiting on data tickets.", "source": "Sample proof point" }, "notes": "Sample number for the prototype. Replace with an approved proof point." },
+      { "layout": "bullets", "slots": { "eyebrow": "How teams fix it", "title": "Three moves that raise completion", "points": ["Find the exact step where applicants leave", "Watch the sessions behind the drop", "Test the fix and measure the lift"] }, "notes": "Walk through each move with a short example from a similar bank." },
+      { "layout": "comparison", "slots": { "title": "From tickets to answers", "left": { "label": "Today", "points": ["Two-week wait for a funnel", "Debates over whose numbers are right", "Changes ship without measurement"] }, "right": { "label": "With Amplitude", "points": ["Funnels in minutes, self-serve", "One governed set of events", "Every change measured against completion"] } }, "notes": "Keep it about their team, not other vendors." },
+      { "layout": "media", "slots": { "title": "Every step, every device", "caption": "Onboarding funnel broken down by device and channel.", "media": "funnel-chart" }, "notes": "Swap in a live screenshot of their sandbox data if we have one." },
+      { "layout": "quote", "slots": { "quote": "We stopped arguing about what happened in onboarding and started fixing it.", "name": "Jordan Lee", "role": "VP Product, Lumen Outfitters" }, "notes": "Sample quote for the prototype." },
+      { "layout": "closing", "slots": { "title": "Let's map your funnel", "cta": "A 30-minute working session with your onboarding team.", "contact": "sam.rivera@example.com" }, "notes": "Propose two dates before the end of the meeting." }
+    ]
+  }
+}

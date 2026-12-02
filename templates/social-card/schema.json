@@ -1,0 +1,66 @@
+{
+  "$description": "Slot contract for the social card. PREVIEW: a sample template the brand team hasn't approved yet. The hub shows it; the MCP server doesn't offer it until status is \"available\".",
+
+  "id": "social-card",
+  "name": "Social card",
+  "kind": "document",
+  "status": "preview",
+  "summary": "A 1080 × 1080 post for LinkedIn, X or Instagram: one idea, one stat or image, the logo.",
+  "useWhen": "Organic social posts that point to a report, blog post, customer story or product page.",
+  "notFor": "Paid ads (use the ad set), event promotion (route to the brand team), anything with more than one idea.",
+  "tool": {
+    "name": "generate_social_card",
+    "title": "Generate a branded social card",
+    "description": "Render a 1080 × 1080 social card. Call get_copy_brief({ template: \"social-card\" }) first. One idea per card: a short headline, an optional line of support, and either an approved stat or an approved image."
+  },
+
+  "page": { "size": "square", "width": "1080px", "height": "1080px" },
+  "graphic": { "a": 3, "b": 2, "delta": 1.571 },
+  "density": { "idealWords": [6, 36], "maxWords": 46, "maxSentenceWords": 16 },
+
+  "slots": {
+    "theme": {
+      "type": "choice", "label": "Background", "options": ["blue", "ink", "paper"], "default": "blue",
+      "help": "Blue is the default. Use ink or paper to vary a series of posts."
+    },
+    "eyebrow": {
+      "type": "text", "label": "Eyebrow", "required": false, "maxChars": 28, "onTooLong": "truncate",
+      "help": "Topic or series name, e.g. \"Product benchmarks\"."
+    },
+    "headline": {
+      "type": "text", "label": "Headline", "required": true, "minChars": 12, "maxChars": 56, "maxWords": 9, "case": "sentence",
+      "help": "One idea, readable on a phone. 9 words or fewer."
+    },
+    "support": {
+      "type": "text", "label": "Support line", "required": false, "maxChars": 80,
+      "help": "One short sentence that backs up the headline."
+    },
+    "stat_value": {
+      "type": "text", "label": "Stat", "required": false, "maxChars": 6, "claim": true,
+      "help": "An approved proof point only, e.g. \"3x\". Shown when there's no image."
+    },
+    "stat_label": {
+      "type": "text", "label": "Stat label", "required": false, "maxChars": 44,
+      "help": "What the stat measures."
+    },
+    "image": {
+      "type": "image", "label": "Image", "required": false, "fallback": "graphic", "aspect": "wide",
+      "options": "approved-images",
+      "help": "An approved image, cropped to the lower half. Leave empty to show the stat or the brand graphic."
+    },
+    "cta": {
+      "type": "text", "label": "Call to action", "required": false, "maxChars": 28, "case": "sentence",
+      "help": "e.g. \"Read the report\"."
+    },
+    "handle": {
+      "type": "text", "label": "Link or handle", "required": false, "maxChars": 28, "default": "amplitude.com",
+      "help": "Short URL without https://, or the account handle."
+    }
+  },
+
+  "layoutRules": [
+    "Headline shrinks through 2 approved sizes to fit 3 lines.",
+    "Image chosen: it fills the lower half. No image: the stat shows large, with the brand graphic beside it. Neither: the brand graphic fills the space.",
+    "Eyebrow is truncated if too long; everything else is rejected with the exact limit."
+  ]
+}

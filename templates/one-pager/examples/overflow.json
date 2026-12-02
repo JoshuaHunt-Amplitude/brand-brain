@@ -1,0 +1,22 @@
+{
+  "description": "Too much copy and off-brand phrasing. Must be rejected with exact limits so the AI can summarize, and the checker must flag the banned phrases.",
+  "expect": { "valid": false },
+  "input": {
+    "purpose": "Prospect follow-up",
+    "slots": {
+      "target_name": "Northwind Bank",
+      "headline": "Leverage Amplitude's Best-In-Class, Cutting-Edge Digital Analytics Platform To Unlock The Power Of Your Data!",
+      "subhead": "Amplitude is a revolutionary, world-class platform.",
+      "challenge": "In today's fast-paced world, banks need data-driven decisions. Northwind is no exception, and the team is struggling to keep up with the incredibly fast pace of change in digital banking, where every customer expects a seamless experience across every channel and every device, all day, every day, with no exceptions whatsoever, and competitors are moving quickly.",
+      "solution_points": [
+        { "title": "Synergy", "body": "Robust insights." },
+        { "title": "Seamless", "body": "Utilize next-gen analytics seamlessly across the organization." },
+        { "title": "Speed", "body": "Faster." },
+        { "title": "Scale", "body": "Bigger." },
+        { "title": "Trust", "body": "Safer." }
+      ],
+      "stats": [ { "value": "99.99%", "label": "of customers love it" } ],
+      "cta": "Contact us today!!!"
+    }
+  }
+}

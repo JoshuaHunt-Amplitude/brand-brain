@@ -1,0 +1,196 @@
+/*
+  One-pager styles. Every color, font, size and space comes from a token
+  (var(--...)) defined in brand/tokens.json. `npm test` fails if a hex color,
+  rgb(), named color or font name sneaks in here.
+*/
+
+@page { size: letter; margin: 0; }
+
+.op-page {
+  width: var(--size-doc-width);
+  height: var(--size-doc-height);
+  padding: var(--size-doc-margin);
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--color-surface-page);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-body);
+  font-size: var(--type-doc-body);
+  line-height: var(--type-leading-body);
+  display: grid;
+  /* header | hero | middle (absorbs spare space) | solutions | proof | footer */
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+  row-gap: var(--space-5);
+  position: relative;
+}
+
+/* Zero-specificity reset, so the rules below can set margins. */
+:where(.op-page) :where(h1, h2, h3, p, dl, dd, ol, blockquote, figure) { margin: 0; }
+
+/* ---------- Header ---------- */
+.op-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: var(--stroke-hairline) solid var(--color-line-hairline);
+}
+.op-logos { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.op-logo { display: inline-flex; color: var(--color-text-primary); }
+.op-logo svg { height: var(--size-logo-doc); width: auto; display: block; }
+.op-x { color: var(--color-text-muted); font-size: var(--type-doc-title); line-height: 1; }
+.op-cobrand { display: inline-flex; align-items: center; height: var(--size-logo-doc); max-width: 2.2in; }
+.op-cobrand img { height: 100%; width: auto; max-width: 100%; object-fit: contain; display: block; }
+.op-wordmark {
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--type-doc-title);
+  letter-spacing: var(--type-tracking-display);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.op-eyebrow, .op-label, .op-point-num, .op-link, .op-quote-by {
+  font-family: var(--font-family-mono);
+  font-size: var(--type-doc-eyebrow);
+  letter-spacing: var(--type-tracking-eyebrow);
+  text-transform: uppercase;
+}
+.op-eyebrow { color: var(--color-text-secondary); text-align: right; }
+
+/* ---------- Hero ---------- */
+.op-hero { display: grid; grid-template-columns: 1fr auto; gap: var(--space-6); align-items: start; }
+.op-headline {
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--type-doc-display-l);
+  line-height: var(--type-leading-tight);
+  letter-spacing: var(--type-tracking-display);
+  text-wrap: balance;
+}
+.op-subhead {
+  margin-top: var(--space-4);
+  font-size: var(--type-doc-lede);
+  line-height: var(--type-leading-snug);
+  color: var(--color-text-secondary);
+  max-width: 40em;
+  text-wrap: pretty;
+}
+.op-mark { width: 1.15in; color: var(--color-graphic-primary); --graphic-stroke: var(--stroke-graphic-doc); }
+.op-mark svg { width: 100%; height: auto; display: block; }
+
+/* ---------- Middle: challenge + image (grows to fill spare space) ---------- */
+.op-middle {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: var(--space-6);
+  min-height: 0;
+  overflow: hidden;
+}
+.op-label { color: var(--color-text-accent); margin-bottom: var(--space-3); }
+.op-challenge-text {
+  font-size: var(--type-doc-lede);
+  line-height: var(--type-leading-snug);
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+.op-media {
+  position: relative;
+  min-height: 1.6in;
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  background: var(--color-surface-accent-deep);
+}
+.op-media img, .op-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Brand fallback when there's no image: a hairline cell map with one lit cell. */
+.op-cellmap {
+  position: absolute;
+  inset: 0;
+  --cell: 0.36in;
+  background-image:
+    linear-gradient(to right, var(--color-line-inverse) var(--stroke-hairline), transparent var(--stroke-hairline)),
+    linear-gradient(to bottom, var(--color-line-inverse) var(--stroke-hairline), transparent var(--stroke-hairline));
+  background-size: var(--cell) var(--cell);
+  background-position: center;
+}
+.op-cellmap-hot {
+  position: absolute;
+  width: var(--cell);
+  height: var(--cell);
+  /* The grid is centered, so lines sit at 50% ± half a cell. */
+  left: calc(50% + var(--cell) * 0.5);
+  top: calc(50% - var(--cell) * 1.5);
+  background: radial-gradient(circle at 50% 50%, var(--color-core-phosphor-amber), var(--color-core-amp-amber) 55%, var(--color-core-deep-amber));
+  box-shadow: 0 0 var(--space-6) var(--color-core-amp-amber);
+}
+
+/* ---------- Solutions: 2 or 3 columns depending on count ---------- */
+.op-points { list-style: none; padding: 0; display: grid; gap: var(--space-4) var(--space-5); grid-template-columns: repeat(3, 1fr); }
+.op-points[data-count="2"] { grid-template-columns: repeat(2, 1fr); }
+.op-point { border-top: var(--stroke-strong) solid var(--color-line-strong); padding-top: var(--space-3); }
+.op-point-num { color: var(--color-text-muted); display: block; margin-bottom: var(--space-2); }
+.op-point-title {
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--type-doc-title);
+  line-height: var(--type-leading-snug);
+  margin-bottom: var(--space-1);
+}
+.op-point-body { color: var(--color-text-secondary); text-wrap: pretty; }
+
+/* ---------- Proof band: stats and/or quote ---------- */
+.op-proof {
+  background: var(--color-surface-accent-deep);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-m);
+  padding: var(--space-5) var(--space-6);
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+}
+.op-proof.has-stats.has-quote { grid-template-columns: 1.1fr 1fr; }
+.op-stats { display: grid; gap: var(--space-5); grid-template-columns: repeat(var(--count, 3), 1fr); }
+.op-stats[data-count="1"] { --count: 1; }
+.op-stats[data-count="2"] { --count: 2; }
+.op-stats[data-count="3"] { --count: 3; }
+.op-proof.has-quote .op-stats[data-count="3"] { --count: 3; gap: var(--space-4); }
+.op-stat-value {
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--type-doc-stat);
+  line-height: var(--type-leading-tight);
+  letter-spacing: var(--type-tracking-display);
+  color: var(--color-graphic-secondary);
+}
+.op-stat-label { margin-top: var(--space-2); color: var(--color-text-inverse); font-size: var(--type-doc-body); line-height: var(--type-leading-snug); }
+.op-quote { border-left: var(--stroke-hairline) solid var(--color-line-inverse); padding-left: var(--space-5); }
+.op-proof:not(.has-stats) .op-quote { border-left: 0; padding-left: 0; }
+.op-quote-text {
+  font-family: var(--font-family-display);
+  font-size: var(--type-doc-quote);
+  line-height: var(--type-leading-snug);
+  text-wrap: pretty;
+}
+.op-quote-text::before { content: "“"; }
+.op-quote-text::after { content: "”"; }
+.op-quote-by { margin-top: var(--space-3); color: var(--color-graphic-secondary); }
+
+/* ---------- Footer ---------- */
+.op-footer { display: grid; gap: var(--space-4); }
+.op-cta-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: var(--stroke-strong) solid var(--color-line-strong);
+}
+.op-cta {
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--type-doc-title);
+}
+.op-link { color: var(--color-text-accent); white-space: nowrap; }
+.op-legal-row { display: flex; justify-content: space-between; gap: var(--space-4); color: var(--color-text-muted); font-size: var(--type-doc-small); }

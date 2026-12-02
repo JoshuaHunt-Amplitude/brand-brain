@@ -1,0 +1,39 @@
+{
+  "description": "Every slot at (or near) its limit, on paper, with an image. Must still fit the page.",
+  "expect": {
+    "valid": true,
+    "fit": "ok",
+    "gates": []
+  },
+  "input": {
+    "purpose": "Leave-behind for a customer workshop on experimentation",
+    "slots": {
+      "theme": "paper",
+      "eyebrow": "Experiment workshop for product leads",
+      "headline": "Test the change before you ship it to everyone",
+      "subhead": "Run your first experiment with an Amplitude expert, from hypothesis to result, and leave with a plan for the next three.",
+      "image": "thermal-field",
+      "highlights": [
+        "Write a hypothesis your team can actually test, with a clear success metric up front",
+        "Set up a feature flag and a rollout plan that keeps every customer safe as you learn",
+        "Read results with confidence, and know when to call it, extend it or roll it back"
+      ],
+      "details": [
+        {
+          "label": "When",
+          "value": "Tuesday, March 10, 2:00 to 4:00 PM"
+        },
+        {
+          "label": "Where",
+          "value": "Your office, or online via video"
+        },
+        {
+          "label": "Bring",
+          "value": "One change you're unsure about"
+        }
+      ],
+      "cta": "Reply to your account team to save a seat today",
+      "url": "amplitude.com/experiment-workshop"
+    }
+  }
+}

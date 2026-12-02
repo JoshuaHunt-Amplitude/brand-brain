@@ -1,0 +1,19 @@
+{
+  "description": "Every slot at (or near) its limit, with an image. Every size must still fit.",
+  "expect": {
+    "valid": true,
+    "fit": "ok",
+    "gates": []
+  },
+  "input": {
+    "purpose": "Retargeting campaign for session replay",
+    "slots": {
+      "campaign": "Session Replay retargeting, ink, wave 2",
+      "theme": "ink",
+      "headline": "Watch the session behind every ticket",
+      "support": "Session Replay shows what customers saw and did, so your team fixes issues the first time.",
+      "cta": "See how it works",
+      "image": "retention-curves"
+    }
+  }
+}

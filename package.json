@@ -1,0 +1,27 @@
+{
+  "name": "brand-brain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Brand Brain: an MCP server and static brand hub that generate on-brand assets from locked templates. The AI only fills text slots.",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node scripts/dev.js",
+    "connect": "node scripts/connect.js",
+    "build": "node scripts/build.js",
+    "demo": "node scripts/demo.js",
+    "test": "node --test \"tests/*.test.js\"",
+    "test:visual": "node scripts/visual-test.js",
+    "test:visual:update": "node scripts/visual-test.js --update"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "pixelmatch": "8.0.0",
+    "playwright-core": "1.65.1",
+    "pngjs": "7.0.0",
+    "zod": "4.6.7"
+  }
+}

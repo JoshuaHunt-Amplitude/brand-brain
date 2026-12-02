@@ -1,0 +1,37 @@
+<!--
+  Social card layout (1080 x 1080). Brand-owned: the AI only fills slots.
+  The lower half is one replaceable image slot. With no image it shows the
+  stat (if any) and the brand graphic, so dropping an image in replaces both.
+-->
+<article class="sc-page page theme-{{theme}}" data-region="card">
+
+  <header class="sc-top">
+    <span class="sc-logo" aria-label="Amplitude">{{{brand.logo}}}</span>
+    {{#eyebrow}}<p class="sc-eyebrow" data-slot="eyebrow">{{eyebrow}}</p>{{/eyebrow}}
+  </header>
+
+  <div class="sc-body">
+    <h1 class="sc-headline" data-slot="headline" data-fit-lines="3"
+        data-fit-steps="var(--type-web-stat)|var(--type-slide-title)">{{headline}}</h1>
+    {{#support}}<p class="sc-support" data-slot="support">{{support}}</p>{{/support}}
+  </div>
+
+  <figure class="sc-visual" data-region="visual" data-slot-image="image" data-slot-label="Image">
+    {{#image.src}}<img src="{{image.src}}" alt="{{image.alt}}">{{/image.src}}
+    {{^image.src}}
+    {{#stat_value}}
+    <div class="sc-stat">
+      <p class="sc-stat-value" data-slot="stat_value">{{stat_value}}</p>
+      {{#stat_label}}<p class="sc-stat-label" data-slot="stat_label">{{stat_label}}</p>{{/stat_label}}
+    </div>
+    {{/stat_value}}
+    <div class="sc-mark">{{{graphic.mark}}}</div>
+    {{/image.src}}
+  </figure>
+
+  <footer class="sc-foot">
+    {{#cta}}<p class="sc-cta" data-slot="cta">{{cta}}</p>{{/cta}}
+    {{#handle}}<p class="sc-handle" data-slot="handle">{{handle}}</p>{{/handle}}
+  </footer>
+
+</article>

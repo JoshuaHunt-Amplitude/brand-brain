@@ -1,0 +1,92 @@
+{
+  "$description": "Slot contract for the landing page draft. PREVIEW: a sample template the brand team hasn't approved yet. The real version would publish to the CMS as a draft for review, never straight to the live site.",
+
+  "id": "web-page",
+  "name": "Web page",
+  "kind": "document",
+  "status": "preview",
+  "summary": "A 1440px landing page draft: hero, three features, proof, a customer quote and a closing call to action.",
+  "useWhen": "Campaign landing pages and simple product pages that start as a draft for the web team.",
+  "notFor": "Changes to the live site, pricing pages, legal pages, anything outside the landing page layout.",
+  "tool": {
+    "name": "generate_web_page",
+    "title": "Generate a landing page draft",
+    "description": "Render a landing page draft at 1440px wide. Call get_copy_brief({ template: \"web-page\" }) first. Navigation, footer and legal copy are fixed; you write the hero, three features, optional proof and the closing call to action."
+  },
+
+  "page": { "size": "web", "width": "1440px", "height": "2560px" },
+  "graphic": { "a": 3, "b": 4, "delta": 0.785 },
+  "density": { "idealWords": [110, 300], "maxWords": 360, "maxSentenceWords": 26 },
+
+  "slots": {
+    "eyebrow": {
+      "type": "text", "label": "Eyebrow", "required": false, "maxChars": 40, "onTooLong": "truncate",
+      "help": "Product or campaign name, e.g. \"Amplitude Analytics\"."
+    },
+    "headline": {
+      "type": "text", "label": "Headline", "required": true, "minChars": 20, "maxChars": 64, "maxWords": 10, "case": "sentence",
+      "help": "The outcome, in the visitor's terms. 10 words or fewer."
+    },
+    "subhead": {
+      "type": "text", "label": "Subhead", "required": true, "minChars": 60, "maxChars": 180,
+      "help": "One or two sentences on how the headline happens."
+    },
+    "primary_cta": {
+      "type": "text", "label": "Main button", "required": true, "maxChars": 20, "case": "sentence",
+      "help": "e.g. \"Get a demo\"."
+    },
+    "secondary_cta": {
+      "type": "text", "label": "Second link", "required": false, "maxChars": 24, "case": "sentence",
+      "help": "e.g. \"See how it works\"."
+    },
+    "hero_image": {
+      "type": "image", "label": "Hero image", "required": false, "fallback": "graphic", "aspect": "4/3",
+      "options": "approved-images",
+      "help": "An approved product image. Leave empty for the brand graphic."
+    },
+    "features_title": {
+      "type": "text", "label": "Features title", "required": true, "maxChars": 56, "case": "sentence",
+      "help": "Introduces the three features, e.g. \"Everything you need to find the drop-off\"."
+    },
+    "features": {
+      "type": "list", "label": "Features", "required": true, "minItems": 3, "maxItems": 3,
+      "item": {
+        "title": { "type": "text", "label": "Feature title", "required": true, "maxChars": 36, "case": "sentence" },
+        "body": { "type": "text", "label": "Feature body", "required": true, "minChars": 50, "maxChars": 140 }
+      },
+      "help": "Exactly three, each a short title and one sentence."
+    },
+    "stats": {
+      "type": "list", "label": "Proof points", "required": false, "minItems": 0, "maxItems": 3, "claims": true,
+      "item": {
+        "value": { "type": "text", "label": "Number", "required": true, "maxChars": 6 },
+        "label": { "type": "text", "label": "What it measures", "required": true, "maxChars": 44 }
+      },
+      "help": "Approved proof points only. Leave empty rather than invent a number."
+    },
+    "quote": {
+      "type": "group", "label": "Customer quote", "required": false,
+      "fields": {
+        "text": { "type": "text", "label": "Quote", "required": true, "minChars": 40, "maxChars": 160 },
+        "name": { "type": "text", "label": "Name", "required": true, "maxChars": 36 },
+        "role": { "type": "text", "label": "Role and company", "required": true, "maxChars": 56 }
+      },
+      "help": "Only a real, approved customer quote."
+    },
+    "closing_headline": {
+      "type": "text", "label": "Closing headline", "required": true, "maxChars": 56, "case": "sentence",
+      "help": "The last thing visitors read before the button."
+    },
+    "closing_cta": {
+      "type": "text", "label": "Closing button", "required": true, "maxChars": 20, "case": "sentence",
+      "help": "Usually the same as the main button."
+    }
+  },
+
+  "layoutRules": [
+    "Navigation, footer and legal copy are fixed by the web team.",
+    "Headline shrinks through 2 approved sizes to fit 3 lines.",
+    "No stats: the blue proof band is removed. No quote: the quote section is removed. The closing section grows to fill the frame.",
+    "Exactly three features. Fewer or more is rejected."
+  ]
+}

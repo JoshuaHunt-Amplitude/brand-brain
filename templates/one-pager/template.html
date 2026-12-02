@@ -1,0 +1,92 @@
+<!--
+  One-pager layout. Brand-owned: the AI never touches this file.
+
+  - {{slot}} inserts escaped text. data-slot="..." makes it editable after
+    generation (structure stays locked).
+  - data-slot-image marks a replaceable image slot (cropped to the slot).
+  - data-fit-lines + data-fit-steps: the headline shrinks through approved
+    type sizes until it fits in that many lines.
+  - data-region marks a box that must not overflow; export checks it.
+  - has_x / x_count are added automatically for every slot (has_quote,
+    stats_count, and so on) so the layout can switch variants.
+-->
+<article class="op-page page" data-region="page">
+
+  <header class="op-header">
+    <div class="op-logos">
+      <span class="op-logo" aria-label="Amplitude">{{{brand.logo}}}</span>
+      <span class="op-x" aria-hidden="true">×</span>
+      <span class="op-cobrand" data-slot-image="target_logo" data-slot-label="Company logo">
+        {{#target_logo.src}}<img src="{{target_logo.src}}" alt="{{target_name}} logo">{{/target_logo.src}}
+        {{^target_logo.src}}<span class="op-wordmark" data-slot="target_name">{{target_name}}</span>{{/target_logo.src}}
+      </span>
+    </div>
+    <p class="op-eyebrow" data-slot="eyebrow">{{#eyebrow}}{{eyebrow}}{{/eyebrow}}{{^eyebrow}}Prepared for {{target_name}}{{/eyebrow}}</p>
+  </header>
+
+  <section class="op-hero">
+    <div class="op-hero-text">
+      <h1 class="op-headline" data-slot="headline" data-fit-lines="3"
+          data-fit-steps="var(--type-doc-display-m)|var(--type-doc-display-s)">{{headline}}</h1>
+      <p class="op-subhead" data-slot="subhead">{{subhead}}</p>
+    </div>
+    <div class="op-mark">{{{graphic.mark}}}</div>
+  </section>
+
+  <section class="op-middle" data-region="challenge">
+    <div class="op-challenge">
+      <h2 class="op-label">{{challenge_label}}</h2>
+      <p class="op-challenge-text" data-slot="challenge">{{challenge}}</p>
+    </div>
+    <figure class="op-media" data-slot-image="hero_image" data-slot-label="Image">
+      {{#hero_image.src}}<img src="{{hero_image.src}}" alt="{{hero_image.alt}}">{{/hero_image.src}}
+      {{^hero_image.src}}<div class="op-cellmap" aria-hidden="true"><span class="op-cellmap-hot"></span></div>{{/hero_image.src}}
+    </figure>
+  </section>
+
+  <section class="op-solutions" data-region="solutions">
+    <h2 class="op-label">{{solutions_label}}</h2>
+    <ol class="op-points" data-count="{{solution_points_count}}">
+      {{#solution_points}}
+      <li class="op-point">
+        <span class="op-point-num">0{{@number}}</span>
+        <h3 class="op-point-title" data-slot="solution_points.{{@index}}.title">{{title}}</h3>
+        <p class="op-point-body" data-slot="solution_points.{{@index}}.body">{{body}}</p>
+      </li>
+      {{/solution_points}}
+    </ol>
+  </section>
+
+  {{#has_proof}}
+  <section class="op-proof {{#has_stats}}has-stats{{/has_stats}} {{#has_quote}}has-quote{{/has_quote}}" data-region="proof">
+    {{#has_stats}}
+    <dl class="op-stats" data-count="{{stats_count}}">
+      {{#stats}}
+      <div class="op-stat">
+        <dt class="op-stat-value" data-slot="stats.{{@index}}.value">{{value}}</dt>
+        <dd class="op-stat-label" data-slot="stats.{{@index}}.label">{{label}}</dd>
+      </div>
+      {{/stats}}
+    </dl>
+    {{/has_stats}}
+    {{#quote}}
+    <blockquote class="op-quote">
+      <p class="op-quote-text" data-slot="quote.text">{{text}}</p>
+      <footer class="op-quote-by"><span data-slot="quote.name">{{name}}</span>, <span data-slot="quote.role">{{role}}</span></footer>
+    </blockquote>
+    {{/quote}}
+  </section>
+  {{/has_proof}}
+
+  <footer class="op-footer">
+    <div class="op-cta-row">
+      <p class="op-cta" data-slot="cta">{{cta}}</p>
+      {{#cta_link}}<p class="op-link" data-slot="cta_link">{{cta_link}}</p>{{/cta_link}}
+    </div>
+    <div class="op-legal-row">
+      <span class="op-legal">{{legal}}</span>
+      {{#prepared_by}}<span class="op-prepared" data-slot="prepared_by">{{prepared_by}}</span>{{/prepared_by}}
+    </div>
+  </footer>
+
+</article>

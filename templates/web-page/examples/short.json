@@ -1,0 +1,20 @@
+{
+  "description": "Minimum content: hero, features and closing only. The closing section grows to fill the frame.",
+  "expect": { "valid": true, "fit": "ok", "gates": [] },
+  "input": {
+    "purpose": "Simple product page draft",
+    "slots": {
+      "headline": "Know what keeps customers coming back",
+      "subhead": "Amplitude shows how customers use your product, so you can do more of what works.",
+      "primary_cta": "Get a demo",
+      "features_title": "Three ways to improve retention",
+      "features": [
+        { "title": "See every journey", "body": "Follow how customers move through your product, step by step." },
+        { "title": "Spot what sticks", "body": "Find the features that bring customers back week after week." },
+        { "title": "Act on it", "body": "Share a chart with your team and agree on what to build next." }
+      ],
+      "closing_headline": "See your retention in a 30-minute demo",
+      "closing_cta": "Get a demo"
+    }
+  }
+}

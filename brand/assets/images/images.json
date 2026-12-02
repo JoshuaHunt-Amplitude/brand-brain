@@ -1,0 +1,26 @@
+{
+  "$description": "Approved images the AI may choose for image slots (by id). Add a real screenshot by dropping the file in this folder and adding an entry. Entries marked generated: true are placeholder art drawn from tokens.json by `npm run build`.",
+  "images": [
+    {
+      "id": "funnel-chart",
+      "file": "funnel-chart.svg",
+      "alt": "Funnel chart showing applicants dropping off between onboarding steps",
+      "useFor": "Conversion, onboarding, checkout and drop-off stories.",
+      "generated": true
+    },
+    {
+      "id": "retention-curves",
+      "file": "retention-curves.svg",
+      "alt": "Retention curves flattening over time for three customer cohorts",
+      "useFor": "Retention, engagement, churn and lifetime value stories.",
+      "generated": true
+    },
+    {
+      "id": "thermal-field",
+      "file": "thermal-field.svg",
+      "alt": "Abstract thermal field with one hot cell on a hairline grid",
+      "useFor": "Brand art when no product image fits. AI agents and insights stories.",
+      "generated": true
+    }
+  ]
+}

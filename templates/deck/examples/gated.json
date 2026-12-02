@@ -1,0 +1,13 @@
+{
+  "description": "Launch announcement. The launch gate must fire: DRAFT watermark, export still allowed.",
+  "expect": { "valid": true, "fit": "ok", "gates": ["launches"] },
+  "input": {
+    "purpose": "Customer email announcing a new feature",
+    "deck": { "title": "What's new in Amplitude" },
+    "slides": [
+      { "layout": "title", "slots": { "eyebrow": "Product update", "title": "Introducing agents that watch your funnels", "presenter": "Product marketing · December 2026" } },
+      { "layout": "statement", "slots": { "statement": "Agents flag what changed in your key flows, and why.", "support": "Every insight comes with a suggested next step." }, "notes": "Keep it short; the demo carries this." },
+      { "layout": "closing", "slots": { "cta": "Turn on agents in your workspace settings." } }
+    ]
+  }
+}

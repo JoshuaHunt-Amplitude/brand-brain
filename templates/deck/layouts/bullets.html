@@ -1,0 +1,11 @@
+<div class="sl sl-bullets">
+  <div class="sl-bullets-head">
+    {{#eyebrow}}<p class="sl-eyebrow" data-slot="eyebrow" data-reveal>{{eyebrow}}</p>{{/eyebrow}}
+    <h2 class="sl-heading" data-slot="title" data-reveal data-fit-lines="3"
+        data-fit-steps="var(--type-slide-lede)">{{title}}</h2>
+  </div>
+  <ul class="sl-points" data-count="{{points_count}}">
+    {{#points}}<li data-reveal><span class="sl-num">0{{@number}}</span><span class="sl-point" data-slot="points.{{@index}}">{{.}}</span></li>{{/points}}
+  </ul>
+  {{> footer}}
+</div>

@@ -1,0 +1,52 @@
+{
+  "$description": "Machine-readable writing rules. The brand checker scores every output against these, and get_copy_brief hands them to the AI before it writes. SAMPLE rules for the prototype; the brand team owns this file. Edits take effect on the next tool call.",
+
+  "bannedPhrases": [
+    { "phrase": "best-in-class", "suggest": "Say what's better, with a number" },
+    { "phrase": "world-class", "suggest": "Name the specific advantage" },
+    { "phrase": "cutting-edge", "suggest": "Describe what it actually does" },
+    { "phrase": "game-changer", "suggest": "Describe the change" },
+    { "phrase": "game-changing", "suggest": "Describe the change" },
+    { "phrase": "revolutionary", "suggest": "Describe the change" },
+    { "phrase": "synergy", "suggest": "Say how the pieces work together" },
+    { "phrase": "seamless", "suggest": "Say what's easy and why" },
+    { "phrase": "seamlessly", "suggest": "Say what's easy and why" },
+    { "phrase": "leverage", "suggest": "use" },
+    { "phrase": "utilize", "suggest": "use" },
+    { "phrase": "robust", "suggest": "Say what it handles" },
+    { "phrase": "next-gen", "suggest": "Describe what's new" },
+    { "phrase": "unlock the power", "suggest": "Say what they can now do" },
+    { "phrase": "data-driven decisions", "suggest": "Name the decision" },
+    { "phrase": "in today's fast-paced world", "suggest": "Cut it; start with the point" },
+    { "phrase": "the Amplitude", "suggest": "Amplitude" }
+  ],
+
+  "styleRules": [
+    { "id": "no-exclamation", "pattern": "!", "level": "warning", "message": "No exclamation marks. Let specifics carry the energy." },
+    { "id": "no-emoji", "pattern": "[\\u{1F300}-\\u{1FAFF}\\u{2600}-\\u{27BF}]", "flags": "u", "level": "warning", "message": "No emoji in customer-facing assets." },
+    { "id": "no-shouting", "pattern": "\\b[A-Z]{5,}\\b", "level": "tip", "message": "Avoid ALL CAPS words (acronyms are fine). Templates handle emphasis.", "allow": ["SAML", "HIPAA", "GDPR", "SOC2", "CCPA"] },
+    { "id": "word-percent", "pattern": "\\bpercent\\b", "flags": "i", "level": "tip", "message": "Use the % sign: \"40%\" not \"40 percent\"." },
+    { "id": "hedge-words", "pattern": "\\b(very|really|extremely|incredibly|truly)\\b", "flags": "i", "level": "tip", "message": "Cut intensifiers; they weaken the claim." },
+    { "id": "passive-voice", "pattern": "\\b(is|are|was|were|be|been|being)\\s+\\w+ed\\s+by\\b", "flags": "i", "level": "tip", "message": "Possible passive voice. Make the customer or product the subject." }
+  ],
+
+  "productNames": {
+    "$description": "Correct spellings. The checker flags the wrong forms on the left.",
+    "amplitude analytics": "Amplitude Analytics",
+    "amplitude experiment": "Amplitude Experiment",
+    "session replays": "Session Replay",
+    "guides & surveys": "Guides and Surveys",
+    "guides and surveys": "Guides and Surveys"
+  },
+
+  "headlineCase": {
+    "rule": "sentence",
+    "allowCapitalized": ["Amplitude", "Analytics", "Experiment", "Session", "Replay", "Guides", "Surveys", "AI", "Agents", "I"]
+  },
+
+  "density": {
+    "$description": "Defaults for how MUCH content fits. Templates can override in their schema.json.",
+    "document": { "idealWords": [140, 240], "maxWords": 300, "maxSentenceWords": 24 },
+    "slide": { "idealWords": [0, 30], "maxWords": 45, "maxBullets": 4, "maxSentenceWords": 18 }
+  }
+}
