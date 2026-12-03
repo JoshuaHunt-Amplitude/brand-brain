@@ -11,7 +11,8 @@ export const modKey = isMac ? '⌘' : 'Ctrl ';
 /** localStorage with a prefix; fails quietly (private windows, blocked storage). */
 export const store = {
   get(key) { try { return JSON.parse(localStorage.getItem(`brand-brain:${key}`)); } catch { return null; } },
-  set(key, value) { try { localStorage.setItem(`brand-brain:${key}`, JSON.stringify(value)); } catch { /* storage unavailable */ } },
+  /** Returns false when the browser refused (storage full or blocked), so callers can say so. */
+  set(key, value) { try { localStorage.setItem(`brand-brain:${key}`, JSON.stringify(value)); return true; } catch { return false; } },
 };
 
 export const kbd = (text) => h('kbd', { text });
@@ -35,6 +36,12 @@ export function toast(message, { action, onAction, timeout = 4500 } = {}) {
   t.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { t.hidden = true; }, action ? timeout + 2500 : timeout);
+}
+/** Hide the toast now (a view calls this on cleanup so an Undo can't act on a view that's gone). */
+export function hideToast() {
+  clearTimeout(toastTimer);
+  const t = document.querySelector('.toast');
+  if (t) t.hidden = true;
 }
 
 // ---------------------------------------------------------------------------
@@ -79,7 +86,7 @@ export function menu(anchor, items, { align = 'start' } = {}) {
   const buttons = [];
   const panel = h('div', { class: 'menu glass', role: 'menu' }, items.map((item) => {
     if (item.heading) return h('div', { class: 'menu-heading', text: item.heading });
-    const b = h('button', { type: 'button', role: 'menuitem', class: `menu-item${item.active ? ' is-on' : ''}`, onclick: () => { closeMenu(); item.run(); } },
+    const b = h('button', { type: 'button', role: 'menuitem', class: `menu-item${item.active ? ' is-on' : ''}`, disabled: !!item.disabled, onclick: () => { closeMenu(); item.run(); } },
       item.icon ? (typeof item.icon === 'string' ? icon(item.icon) : item.icon) : null,
       h('span', { class: 'menu-label', text: item.label }),
       item.active ? icon('check', { size: 14, className: 'menu-check' }) : item.hint ? h('span', { class: 'menu-hint', text: item.hint }) : null);
@@ -141,6 +148,8 @@ function closePalette() {
 }
 
 export function openPalette() {
+  // Never stack the palette on a dialog (it would sit behind the modal's focus trap).
+  if (document.querySelector('dialog[open]')) return;
   closeMenu();
   const returnFocus = document.activeElement;
   // Newest source first, so the current view's actions sit above navigation.
@@ -199,6 +208,7 @@ export function openPalette() {
     else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(0, active - 1); mark(); }
     else if (e.key === 'Enter') { e.preventDefault(); if (shown[active]) run(shown[active]); }
     else if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (e.key === 'Tab') e.preventDefault(); // keep focus in the palette (it's modal)
   });
   draw();
   input.focus();

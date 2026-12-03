@@ -91,7 +91,11 @@
   display: block;
   border-radius: var(--radius-m);
 }
-.sc-stat { display: grid; gap: var(--space-2); align-self: end; }
+/* The stat's tight line-height lets its glyphs spill past their box. The
+   figure already clips anything below the card's visual area, so clip here
+   too (with room above for tall glyphs like $ and %) to stop that spill from
+   counting as overflow when the stat label is a single line. */
+.sc-stat { flex: none; display: grid; gap: var(--space-2); align-self: end; overflow: hidden; padding-top: var(--space-4); }
 .sc-stat-value {
   font-family: var(--font-family-display);
   font-weight: var(--font-weight-medium);
@@ -104,6 +108,7 @@
   height: 100%;
   aspect-ratio: 1;
   max-width: 100%;
+  min-width: 0; /* the graphic gives way to a wide stat (it scales down inside) */
   margin-left: auto;
   color: var(--graphic);
   --graphic-stroke: var(--stroke-graphic-slide);

@@ -1,0 +1,163 @@
+/*
+  Interface themes for the hub. "Studio" (the default, dark soft glass) is
+  hub.css as written; these two Swiss variants override the color.ui.* tokens,
+  the radii and a few typographic details. Pick one from the palette button in
+  the top bar, or share a link with ?theme=paper or ?theme=grid.
+
+  Only the interface changes. Assets render in their own iframes with their
+  own brand styling, so nothing here can leak into a template. Accents, fonts
+  and status colors still come from brand tokens, so a rebrand carries through;
+  the neutrals below are interface-only values.
+*/
+
+/* ======================================================================
+   Paper: light, Swiss grid. Warm paper, ink type, hairlines, small radii.
+   ====================================================================== */
+:root[data-theme="paper"] {
+  --color-ui-canvas: #E9E8E0;
+  --color-ui-base: #F5F4ED;
+  --color-ui-raised: #FCFBF6;
+  --color-ui-hover: #ECEBE3;
+  --color-ui-selected: #E3E2D9;
+  --color-ui-line: rgba(23, 24, 28, 0.09);
+  --color-ui-line-strong: rgba(23, 24, 28, 0.18);
+  --color-ui-glass: rgba(252, 251, 246, 0.86);
+  --color-ui-shadow: rgba(23, 24, 28, 0.14);
+  --color-ui-text: #17181C;
+  --color-ui-text-secondary: #4A4B52;
+  --color-ui-text-muted: #84858B;
+  --color-ui-primary: #17181C;
+  --color-ui-on-primary: var(--color-gray-01);
+  --color-ui-accent: var(--color-core-amp-blue);
+  --color-ui-accent-text: var(--color-core-amp-blue);
+  --color-ui-ok: #0B8A3E;
+  --color-ui-warning: #A86400;
+  --color-ui-error: #D1000A;
+  --color-ui-draft: var(--color-core-amp-amber);
+  --radius-s: 3px;
+  --radius-m: 4px;
+  --radius-l: 6px;
+  --radius-pill: 6px;
+  --cx-radius: 8px;
+  --swiss-cols: rgba(23, 24, 28, 0.045);
+  color-scheme: light;
+}
+
+/* ======================================================================
+   Grid: dark, Swiss grid. True black, brighter hairlines, square corners,
+   solid panels, blue primary actions.
+   ====================================================================== */
+:root[data-theme="grid"] {
+  --color-ui-canvas: #000000;
+  --color-ui-base: #050505;
+  --color-ui-raised: #0B0B0C;
+  --color-ui-hover: #151517;
+  --color-ui-selected: #1C1C1F;
+  --color-ui-line: rgba(255, 255, 255, 0.1);
+  --color-ui-line-strong: rgba(255, 255, 255, 0.2);
+  --color-ui-glass: #0B0B0C;
+  --color-ui-shadow: rgba(0, 0, 0, 0.75);
+  --color-ui-text: #F4F4F1;
+  --color-ui-text-secondary: #A9A9A4;
+  --color-ui-text-muted: #6C6C68;
+  --color-ui-primary: var(--color-core-amp-blue);
+  --color-ui-on-primary: var(--color-core-white);
+  --color-ui-accent: var(--color-core-amp-blue);
+  --color-ui-accent-text: #8F9CFF;
+  --radius-s: 1px;
+  --radius-m: 2px;
+  --radius-l: 2px;
+  --radius-pill: 2px;
+  --cx-radius: 2px;
+  --swiss-cols: rgba(255, 255, 255, 0.035);
+}
+
+/* ======================================================================
+   Shared Swiss details (both variants)
+   ====================================================================== */
+
+/* Display type: set in the body face, tight and heavy, flush left. */
+:root:is([data-theme="paper"], [data-theme="grid"]) :is(.cr-hero h1, .g-head h1, .aw-head h1, .gal-head h1, .col-head h2) {
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+:root:is([data-theme="paper"], [data-theme="grid"]) :is(.g-section h2, .aw-sec-head h2, .shelf-head h2, .aw-try h2) {
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.03em;
+}
+:root:is([data-theme="paper"], [data-theme="grid"]) .cr-hero h1 { font-size: 64px; }
+:root:is([data-theme="paper"], [data-theme="grid"]) :is(.g-head h1, .aw-head h1) { font-size: 72px; }
+:root:is([data-theme="paper"], [data-theme="grid"]) .gal-head h1 { font-size: 44px; }
+
+/* Labels: monospaced caps, like a specimen sheet. */
+:root:is([data-theme="paper"], [data-theme="grid"]) :is(.eyebrow, .cr-h, .qs-title, .g-section h3, .glance-k, .boiler-k, .card-k, .col-kind, .kit-h, .aw-side-h) {
+  font-family: var(--font-family-mono);
+  font-weight: var(--font-weight-regular);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+}
+:root[data-theme="paper"] .eyebrow { color: var(--fg-2); }
+
+/* Section numbers: an index you can see. */
+:root:is([data-theme="paper"], [data-theme="grid"]) .g-num { color: var(--accent-fg); font-size: 13px; }
+:root:is([data-theme="paper"], [data-theme="grid"]) .aw-k { color: var(--accent-fg); }
+
+/* Create: asymmetric, flush-left hero on a twelve-column backdrop. */
+:root:is([data-theme="paper"], [data-theme="grid"]) .cr {
+  background:
+    repeating-linear-gradient(90deg, var(--swiss-cols) 0 1px, transparent 1px calc(100% / 12)),
+    var(--bg);
+}
+:root:is([data-theme="paper"], [data-theme="grid"]) .cr:has(.cr-session) { background: var(--bg); }
+:root:is([data-theme="paper"], [data-theme="grid"]) .cr-home { max-width: 880px; }
+:root:is([data-theme="paper"], [data-theme="grid"]) .cr-hero { text-align: left; }
+:root:is([data-theme="paper"], [data-theme="grid"]) .cr-lede { margin: 0; }
+:root:is([data-theme="paper"], [data-theme="grid"]) .starters { justify-content: flex-start; }
+:root:is([data-theme="paper"], [data-theme="grid"]) .cr-more { padding-top: var(--space-5); border-top: 1px solid var(--line-2); }
+
+/* Quieter motion: no lift on hover, color does the work. */
+:root:is([data-theme="paper"], [data-theme="grid"]) :is(.gal-card, .col-card):hover { transform: none; }
+
+/* ======================================================================
+   Paper only
+   ====================================================================== */
+:root[data-theme="paper"] .cx { box-shadow: inset 0 0 0 1px var(--line-2), 0 1px 0 var(--line), 0 24px 48px -32px var(--shadow); }
+:root[data-theme="paper"] .cx:focus-within { box-shadow: inset 0 0 0 1px var(--fg), 0 24px 48px -32px var(--shadow); }
+:root[data-theme="paper"] :is(.gal-card, .col-card):hover { box-shadow: inset 0 0 0 1px var(--fg-3); }
+:root[data-theme="paper"] .opt-btn:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--fg); }
+:root[data-theme="paper"] .dr-tab.is-on { border-bottom-color: var(--accent); }
+:root[data-theme="paper"] .aw-core { background: color-mix(in srgb, var(--accent) 7%, var(--raised)); }
+:root[data-theme="paper"] .for-ai { background: color-mix(in srgb, var(--accent) 6%, var(--raised)); }
+:root[data-theme="paper"] .remix-note { background: color-mix(in srgb, var(--accent) 6%, var(--raised)); }
+:root[data-theme="paper"] ::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+
+/* ======================================================================
+   Grid only: solid panels, cards share hairlines like cells in a table.
+   ====================================================================== */
+:root[data-theme="grid"] .glass { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 24px 48px -16px var(--shadow); }
+:root[data-theme="grid"] .cx-send { border-radius: var(--radius-s); }
+:root[data-theme="grid"] .cx { box-shadow: inset 0 0 0 1px var(--line-2); }
+:root[data-theme="grid"] .cx:focus-within { box-shadow: inset 0 0 0 1px var(--accent-fg); }
+:root[data-theme="grid"] .eyebrow { color: var(--accent-fg); }
+
+/* Cells: a 1px gap and each card's outline land on the same pixel, so
+   neighbours share one hairline and empty trailing cells draw nothing. */
+:root[data-theme="grid"] :is(.gal-grid, .col-grid, .principles, .tpls, .names, .smart-grid) { gap: 1px; }
+:root[data-theme="grid"] :is(.gal-grid > .gal-card, .col-grid > .col-card, .principle, .tpl, .names > .name, .smart) {
+  box-shadow: none;
+  outline: 1px solid var(--line-2);
+  outline-offset: 0;
+}
+:root[data-theme="grid"] :is(.gal-grid > .gal-card, .col-grid > .col-card, .smart):hover { background: var(--hover); box-shadow: none; }
+:root[data-theme="grid"] :is(.gal-card, .col-card):focus-visible { position: relative; z-index: 1; outline: 2px solid var(--accent-fg); }
+:root[data-theme="grid"] .gal-card.is-stacked::before { display: none; }
+:root[data-theme="grid"] .gal-thumb { border-bottom-color: var(--line-2); }
+
+@media (max-width: 767px) {
+  :root:is([data-theme="paper"], [data-theme="grid"]) .cr-hero h1 { font-size: 40px; }
+  :root:is([data-theme="paper"], [data-theme="grid"]) :is(.g-head h1, .aw-head h1) { font-size: 44px; }
+  :root:is([data-theme="paper"], [data-theme="grid"]) .gal-head h1 { font-size: 32px; }
+}

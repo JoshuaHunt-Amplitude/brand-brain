@@ -11,9 +11,9 @@
  * It runs the same core engine as the MCP server (validate → check → gates →
  * render), so an asset made here matches one made from a chat client.
  */
-import { buildForm, fillStats, h, setAt, syncField } from './form.js';
+import { buildForm, fillStats, h, setAt, shrinkImage, syncField } from './form.js';
 import { icon } from './icons.js';
-import { closeMenu, isTyping, menu, modKey, openPalette, registerCommands, section, store, toast } from './ui.js';
+import { closeMenu, hideToast, isTyping, menu, modKey, openPalette, registerCommands, section, store, toast } from './ui.js';
 import { evaluateState, pageSize, renderState } from './engine.js';
 import { buildCopyBrief } from '../core/brief.js';
 import { allProofPoints, lookupMessaging } from '../core/messaging.js';
@@ -62,7 +62,26 @@ export function generator(template, ctx) {
   const isPreview = schema.status === 'preview';
   const { W, H } = pageSize(schema); // from schema.page; decks are 1920 x 1080
 
-  let state = store.get(`state:${template.id}`) ?? structuredClone(template.examples.typical?.input ?? (isDeck ? { deck: {}, slides: [{ layout: 'title', slots: {} }] } : { slots: {} }));
+  // Saved or imported state can be stale (a slot or layout renamed since) or
+  // hand-edited JSON. Keep only what the schema knows, and swap an unknown
+  // layout for the first approved one so slide numbers stay in step with the
+  // preview (the validator drops unknown-layout slides, which shifts them).
+  function normalize(raw) {
+    const notes = [];
+    const pick = (slots, defs) => Object.fromEntries(Object.entries(slots && typeof slots === 'object' && !Array.isArray(slots) ? slots : {}).filter(([k]) => k in defs));
+    if (isDeck) {
+      const ids = Object.keys(schema.layouts);
+      const slides = (Array.isArray(raw?.slides) ? raw.slides : []).filter((s) => s && typeof s === 'object').map((s, i) => {
+        let layout = s.layout;
+        if (!schema.layouts[layout]) { notes.push(`Slide ${i + 1} used an unknown layout ("${layout}"), so it's now ${schema.layouts[ids[0]].name}.`); layout = ids[0]; }
+        return { layout, slots: pick(s.slots, schema.layouts[layout].slots), notes: typeof s.notes === 'string' ? s.notes : '' };
+      });
+      return { state: { ...raw, deck: raw?.deck && typeof raw.deck === 'object' ? raw.deck : {}, slides: slides.length ? slides : [{ layout: ids[0], slots: {}, notes: '' }] }, notes };
+    }
+    return { state: { ...raw, slots: pick(raw?.slots, schema.slots) }, notes };
+  }
+  const saved = store.get(`state:${template.id}`);
+  let state = saved ? normalize(saved).state : structuredClone(template.examples.typical?.input ?? (isDeck ? { deck: {}, slides: [{ layout: 'title', slots: {} }] } : { slots: {} }));
   let selected = 0;
   let lastEval = null;
   let fitReport = null;
@@ -84,7 +103,7 @@ export function generator(template, ctx) {
     zoomLabel, icon('chevronDown', { size: 12 }));
   const titleEl = h('div', { class: 'canvas-title' });
   const chipsEl = h('div', { class: 'chips' });
-  const hintsBtn = h('button', { type: 'button', class: 'tool-btn icon-only', title: 'Tips and shortcuts', 'aria-label': 'Tips and shortcuts', onclick: () => showHints(hintsEl.hidden) }, icon('keyboard'));
+  const hintsBtn = h('button', { type: 'button', class: 'tool-btn icon-only hints-btn', title: 'Tips and shortcuts', 'aria-label': 'Tips and shortcuts', onclick: () => showHints(hintsEl.hidden) }, icon('keyboard'));
   const canvasBar = h('div', { class: 'canvas-bar' },
     h('div', { class: 'tool-group' },
       h('button', { type: 'button', class: 'tool-btn icon-only', title: 'Zoom out', 'aria-label': 'Zoom out', onclick: () => stepZoom(-1) }, icon('minus')),
@@ -279,7 +298,7 @@ export function generator(template, ctx) {
         h('span', { class: 'thumb-text', text: firstText(slide) || layout?.name || '' })),
         h('span', { class: 'thumb-label', text: layout?.name ?? slide.layout }),
         state.slides.length > 1 ? h('button', { type: 'button', class: 'thumb-del', title: 'Delete slide', 'aria-label': `Delete slide ${i + 1}`, onclick: () => removeSlide(i) }, icon('x', { size: 12 })) : null);
-      li.addEventListener('dragstart', (e) => { dragFrom = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); li.classList.add('is-dragging'); });
+      li.addEventListener('dragstart', (e) => { dragFrom = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('application/x-brand-brain-slide', String(i)); li.classList.add('is-dragging'); });
       li.addEventListener('dragend', () => { dragFrom = null; track.querySelectorAll('.thumb').forEach((t) => t.classList.remove('is-dragging', 'drop-before', 'drop-after')); });
       li.addEventListener('dragover', (e) => {
         if (dragFrom == null) return;
@@ -309,7 +328,13 @@ export function generator(template, ctx) {
     stripCount.textContent = `${pad2(selected + 1)} / ${pad2(state.slides.length)}`;
     stripLimit.textContent = `${state.slides.length} of ${schema.deckRules.maxSlides}`;
     addBtn.disabled = state.slides.length >= schema.deckRules.maxSlides;
-    track.querySelector('.thumb.is-on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    // Scroll the strip itself (scrollIntoView would also scroll the page on phones).
+    const on = track.querySelector('.thumb.is-on');
+    if (on) {
+      const left = on.offsetLeft - track.offsetLeft;
+      if (left < track.scrollLeft) track.scrollLeft = left - 8;
+      else if (left + on.offsetWidth > track.scrollLeft + track.clientWidth) track.scrollLeft = left + on.offsetWidth - track.clientWidth + 8;
+    }
   }
 
   function selectSlide(i, { fromPreview } = {}) {
@@ -333,6 +358,7 @@ export function generator(template, ctx) {
     const before = structuredClone(state.slides);
     const beforeSel = selected;
     state.slides.splice(i, 1);
+    if (i < selected) selected -= 1; // keep the same slide selected
     selected = Math.max(0, Math.min(selected, state.slides.length - 1));
     rebuild();
     toast(`Deleted slide ${i + 1}.`, { action: 'Undo', onAction: () => { state.slides = before; selected = beforeSel; rebuild(); } });
@@ -384,13 +410,21 @@ export function generator(template, ctx) {
     clearTimeout(timer);
     timer = setTimeout(refresh, 220);
   }
+  let saveWarned = false;
+  let previewStale = false; // inline edits update the page in place, not from a fresh render
+  function save() {
+    if (store.set(`state:${template.id}`, state) || saveWarned) return;
+    saveWarned = true;
+    toast('This browser couldn’t save your changes (storage is full, usually from a large image). Download the HTML to keep them.', { timeout: 9000 });
+  }
   function refresh({ preview = true } = {}) {
     lastEval = evaluate();
-    store.set(`state:${template.id}`, state);
+    save();
     showStatus();
-    if (!preview) return;
+    if (!preview) { previewStale = true; return; }
     try {
       fitReport = null;
+      previewStale = false;
       iframe.srcdoc = render('hub');
     } catch (error) {
       toast(`Couldn't render the preview: ${error.message}`);
@@ -530,9 +564,11 @@ export function generator(template, ctx) {
       clearTimeout(timer);
       timer = setTimeout(() => refresh({ preview: false }), 250);
     } else if (msg.type === 'image') {
-      setAt(state, [...base, msg.path], { src: msg.src, alt: msg.alt, ...(msg.kind === 'video' ? { kind: 'video' } : {}) });
-      buildFormUi();
-      refresh(); // re-render, so every place that shows this image updates
+      shrinkImage(msg.src).then((src) => {
+        setAt(state, [...base, msg.path], { src, alt: msg.alt, ...(msg.kind === 'video' ? { kind: 'video' } : {}) });
+        buildFormUi();
+        refresh(); // re-render, so every place that shows this image updates
+      });
     } else if (msg.type === 'fit') {
       fitReport = msg.report;
       showStatus();
@@ -607,7 +643,12 @@ export function generator(template, ctx) {
     const reason = blockedReason();
     if (reason) { checkSec.open(); return toast(reason); }
     toast('In the print dialog, choose “Save as PDF”.');
-    iframe.contentWindow.print();
+    if (!previewStale) return iframe.contentWindow.print();
+    // Inline edits haven't been through a fresh render, so the page could be
+    // missing a DRAFT mark the edits triggered. Render, then print.
+    clearTimeout(timer);
+    iframe.addEventListener('load', () => setTimeout(() => iframe.contentWindow.print(), 300), { once: true });
+    refresh();
   }
   function download(name, text, type = 'text/html') {
     const a = h('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name });
@@ -655,13 +696,19 @@ export function generator(template, ctx) {
             const raw = area.value.trim().replace(/^```(json)?|```$/g, '');
             let data = JSON.parse(raw);
             data = data.input ?? data.arguments ?? data;
-            if (isDeck ? !Array.isArray(data.slides) : typeof data.slots !== 'object') throw new Error(isDeck ? 'Expected a "slides" list.' : 'Expected a "slots" object.');
+            if (!data || typeof data !== 'object') throw new Error('Expected a JSON object.');
+            if (isDeck && (!Array.isArray(data.slides) || !data.slides.length)) throw new Error('Expected a "slides" list with at least one slide.');
+            if (isDeck && data.slides.some((s) => !s || typeof s !== 'object' || typeof s.layout !== 'string')) throw new Error('Every slide needs a "layout" name and a "slots" object.');
+            if (!isDeck && (!data.slots || typeof data.slots !== 'object' || Array.isArray(data.slots))) throw new Error('Expected a "slots" object.');
             const before = structuredClone(state);
-            state = data;
+            const { state: clean, notes: fixes } = normalize(data);
+            const dropped = isDeck ? [] : Object.keys(data.slots).filter((k) => !(k in clean.slots));
+            state = clean;
             selected = 0;
             dialog.close();
             rebuild();
-            toast('Imported. Check the brand check in the inspector.', { action: 'Undo', onAction: () => { state = before; rebuild(); } });
+            const extra = [...fixes, dropped.length ? `Ignored unknown field${dropped.length === 1 ? '' : 's'}: ${dropped.join(', ')}.` : ''].filter(Boolean).join(' ');
+            toast(`Imported. ${extra || 'Check the brand check in the inspector.'}`, { action: 'Undo', onAction: () => { state = before; rebuild(); }, timeout: extra ? 8000 : 4500 });
           } catch (err) {
             error.hidden = false;
             error.textContent = `Couldn't read that: ${err.message}`;
@@ -689,12 +736,16 @@ export function generator(template, ctx) {
     { group: 'View', label: 'Show tips', icon: 'keyboard', run: () => showHints(true) },
   ].filter(Boolean)));
 
-  cleanups.push(() => { clearTimeout(timer); clearTimeout(hintsTimer); closeMenu(); });
+  // Leaving the view (or the page) must not lose an edit still waiting on the
+  // debounce, and an Undo toast must not act on a view that's gone.
+  const flush = () => { if (timer) { clearTimeout(timer); timer = null; save(); } };
+  window.addEventListener('pagehide', flush);
+  cleanups.push(() => { flush(); window.removeEventListener('pagehide', flush); clearTimeout(hintsTimer); hideToast(); closeMenu(); });
 
   buildFormUi();
   refresh();
   requestAnimationFrame(applyZoom);
-  if (!store.get('hints:seen')) setTimeout(() => showHints(true), 600);
+  if (!store.get('hints:seen') && !matchMedia('(max-width: 767px)').matches) hintsTimer = setTimeout(() => showHints(true), 600);
 
   return { main, side, cleanup: () => cleanups.forEach((fn) => fn()) };
 }

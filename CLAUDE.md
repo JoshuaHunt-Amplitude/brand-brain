@@ -33,13 +33,25 @@ readable and commented, and explain what you changed in plain language.
 - Review gates, help channel, connectors: `config/brand-brain.config.json`
 - MCP tools: `server/index.js` (generate tools are created from each schema)
 - Pipeline: `server/generate.js` (validate → check → gates → render → Chrome)
-- Hub: `hub/app.js` (shell, routing, guidelines), `hub/generator.js` (canvas,
-  inspector, slide strip), `hub/gallery.js` (gallery preview), `hub/engine.js`
-  (pipeline shared by both), `hub/form.js` (fields from schema), `hub/ui.js`
-  (menus, toasts, ⌘K palette), `hub/icons.js`
+- Hub: `hub/app.js` (shell, routing, themes), `hub/create.js` (Create: the
+  prompt box, thread, drafts pane, Send to), `hub/composer.js` (the rule-based
+  stand-in for a model: reads a brief, fills slots from approved messaging and
+  the user's own words, asks instead of inventing), `hub/anywhere.js` (concept
+  page: Brand Brain inside Claude and ChatGPT), `hub/guidelines.js` (living
+  guidelines, Ask, Check my copy), `hub/gallery.js` (showcase, collections,
+  library), `hub/generator.js` (the visual editor: canvas, inspector, slide
+  strip), `hub/engine.js` (pipeline shared by all of them), `hub/form.js`
+  (fields from schema), `hub/ui.js` (menus, toasts, ⌘K palette), `hub/icons.js`
+- Hub styles: `hub/hub.css` (shell, editor, shared parts), `hub/views.css`
+  (Create, concept page, gallery, guidelines), `hub/themes.css` (the Paper and
+  Grid interface themes; `?theme=paper` or `?theme=grid` in the URL)
+- The composer never invents claims either: numbers that aren't approved proof
+  points are held back and raised as a question. Keep it that way if you swap
+  it for a model call.
 - Template status in `schema.json`: `"preview"` = hub only; `"available"` =
   approved and offered to chat apps by the MCP server.
-- Gallery sample data: `gallery/sample-gallery.json` (fictional people).
+- Gallery sample data: `gallery/sample-gallery.json` (fictional people,
+  collections, brand team picks).
 - Interface colors for the hub and the editor toolbar: `color.ui.*` in
   `brand/tokens.json`. Never use them inside a template.
 

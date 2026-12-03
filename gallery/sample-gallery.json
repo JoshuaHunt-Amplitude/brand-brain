@@ -1,33 +1,476 @@
 {
-  "$status": "SAMPLE: fictional Amplitude people and assets, to preview the gallery. The real gallery will read the generation log, where every asset records who made it (from SSO), when, with which template, its brand score and its review status.",
-
+  "$status": "SAMPLE: fictional Amplitude people and assets, to preview the gallery. The real gallery will read the generation log, where every asset records who made it (from SSO), when, with which template, its brand score and its review status. Collections, featured picks, remix counts and versions are sample data too.",
   "people": [
-    { "id": "maya", "name": "Maya Chen", "title": "Account Executive", "team": "Enterprise Sales" },
-    { "id": "diego", "name": "Diego Alvarez", "title": "Product Marketing Manager", "team": "Product Marketing" },
-    { "id": "priya", "name": "Priya Raman", "title": "Solutions Consultant", "team": "Solutions" },
-    { "id": "sam", "name": "Sam Okafor", "title": "Demand Generation Manager", "team": "Growth Marketing" },
-    { "id": "lena", "name": "Lena Fischer", "title": "Customer Success Manager", "team": "Customer Success" },
-    { "id": "jordan", "name": "Jordan Blake", "title": "Content Marketing Lead", "team": "Content" },
-    { "id": "aisha", "name": "Aisha Karim", "title": "Events Marketing Manager", "team": "Field Marketing" },
-    { "id": "tom", "name": "Tom Nakamura", "title": "Web Producer", "team": "Web" }
+    {
+      "id": "maya",
+      "name": "Maya Chen",
+      "title": "Account Executive",
+      "team": "Enterprise Sales"
+    },
+    {
+      "id": "diego",
+      "name": "Diego Alvarez",
+      "title": "Product Marketing Manager",
+      "team": "Product Marketing"
+    },
+    {
+      "id": "priya",
+      "name": "Priya Raman",
+      "title": "Solutions Consultant",
+      "team": "Solutions"
+    },
+    {
+      "id": "sam",
+      "name": "Sam Okafor",
+      "title": "Demand Generation Manager",
+      "team": "Growth Marketing"
+    },
+    {
+      "id": "lena",
+      "name": "Lena Fischer",
+      "title": "Customer Success Manager",
+      "team": "Customer Success"
+    },
+    {
+      "id": "jordan",
+      "name": "Jordan Blake",
+      "title": "Content Marketing Lead",
+      "team": "Content"
+    },
+    {
+      "id": "aisha",
+      "name": "Aisha Karim",
+      "title": "Events Marketing Manager",
+      "team": "Field Marketing"
+    },
+    {
+      "id": "tom",
+      "name": "Tom Nakamura",
+      "title": "Web Producer",
+      "team": "Web"
+    }
   ],
-
   "items": [
-    { "id": "g01", "template": "one-pager", "example": "typical", "title": "Northwind Bank: onboarding drop-off", "creator": "maya", "createdAt": "2026-12-01T16:20:00Z", "exported": ["pdf"] },
-    { "id": "g02", "template": "social-card", "example": "typical", "title": "Product analytics series, post 4", "creator": "jordan", "createdAt": "2026-12-01T14:05:00Z", "exported": ["png"] },
-    { "id": "g03", "template": "flyer", "example": "gated", "title": "Fintech summit booth handout", "creator": "aisha", "createdAt": "2026-12-01T11:40:00Z", "review": "pending" },
-    { "id": "g04", "template": "deck", "example": "typical", "title": "Northwind × Amplitude, second meeting", "creator": "priya", "createdAt": "2026-11-30T22:10:00Z", "exported": ["pdf"] },
-    { "id": "g05", "template": "ad-set", "example": "typical", "title": "Q1 product analytics: drop-off", "creator": "sam", "createdAt": "2026-11-30T18:30:00Z", "exported": ["png"] },
-    { "id": "g06", "template": "web-page", "example": "typical", "title": "Q1 campaign landing page", "creator": "tom", "createdAt": "2026-11-30T15:00:00Z" },
-    { "id": "g07", "template": "deck", "example": "gated", "title": "Session Replay launch deck", "creator": "diego", "createdAt": "2026-11-29T20:45:00Z", "review": "approved", "exported": ["pdf"] },
-    { "id": "g08", "template": "flyer", "example": "typical", "title": "Analytics office hours poster", "creator": "lena", "createdAt": "2026-11-28T17:15:00Z", "exported": ["pdf"] },
-    { "id": "g09", "template": "social-card", "example": "long", "title": "Customer stories: support tickets", "creator": "jordan", "createdAt": "2026-11-27T13:00:00Z", "exported": ["png"] },
-    { "id": "g10", "template": "one-pager", "example": "gated", "title": "FinServ Summit attendees", "creator": "aisha", "createdAt": "2026-11-26T19:20:00Z", "review": "pending" },
-    { "id": "g11", "template": "ad-set", "example": "long", "title": "Session Replay retargeting, wave 2", "creator": "sam", "createdAt": "2026-11-25T16:00:00Z" },
-    { "id": "g12", "template": "web-page", "example": "long", "title": "Experiment campaign landing page", "creator": "diego", "createdAt": "2026-11-24T21:30:00Z", "review": "approved" },
-    { "id": "g13", "template": "one-pager", "example": "short", "title": "Acme Co: quick intro", "creator": "lena", "createdAt": "2026-11-21T15:45:00Z", "exported": ["pdf"] },
-    { "id": "g14", "template": "social-card", "example": "short", "title": "Blog promo: ship, then measure", "creator": "diego", "createdAt": "2026-11-20T10:10:00Z" },
-    { "id": "g15", "template": "flyer", "example": "long", "title": "Experiment workshop leave-behind", "creator": "priya", "createdAt": "2026-11-18T23:05:00Z", "exported": ["pdf"] },
-    { "id": "g16", "template": "deck", "example": "long", "title": "Every layout, at its limits", "creator": "maya", "createdAt": "2026-11-14T17:30:00Z" }
+    {
+      "id": "g01",
+      "template": "one-pager",
+      "example": "typical",
+      "title": "Northwind Bank: onboarding drop-off",
+      "creator": "maya",
+      "createdAt": "2026-12-01T16:20:00Z",
+      "exported": [
+        "pdf"
+      ],
+      "collections": [
+        "northwind"
+      ],
+      "featured": true,
+      "remixes": 14,
+      "versions": 2
+    },
+    {
+      "id": "g02",
+      "template": "social-card",
+      "example": "typical",
+      "title": "Product analytics series, post 4",
+      "creator": "jordan",
+      "createdAt": "2026-12-01T14:05:00Z",
+      "exported": [
+        "png"
+      ],
+      "collections": [
+        "q1-analytics"
+      ],
+      "remixes": 5
+    },
+    {
+      "id": "g03",
+      "template": "flyer",
+      "example": "gated",
+      "title": "Fintech summit booth handout",
+      "creator": "aisha",
+      "createdAt": "2026-12-01T11:40:00Z",
+      "review": "pending",
+      "collections": [
+        "fintech-summit"
+      ]
+    },
+    {
+      "id": "g04",
+      "template": "deck",
+      "example": "typical",
+      "title": "Northwind × Amplitude, second meeting",
+      "creator": "priya",
+      "createdAt": "2026-11-30T22:10:00Z",
+      "exported": [
+        "pdf"
+      ],
+      "collections": [
+        "northwind"
+      ],
+      "featured": true,
+      "remixes": 9,
+      "versions": 3
+    },
+    {
+      "id": "g05",
+      "template": "ad-set",
+      "example": "typical",
+      "title": "Q1 product analytics: drop-off",
+      "creator": "sam",
+      "createdAt": "2026-11-30T18:30:00Z",
+      "exported": [
+        "png"
+      ],
+      "collections": [
+        "q1-analytics"
+      ],
+      "remixes": 6
+    },
+    {
+      "id": "g06",
+      "template": "web-page",
+      "example": "typical",
+      "title": "Q1 campaign landing page",
+      "creator": "tom",
+      "createdAt": "2026-11-30T15:00:00Z",
+      "collections": [
+        "q1-analytics"
+      ],
+      "featured": true,
+      "remixes": 11,
+      "versions": 2
+    },
+    {
+      "id": "g07",
+      "template": "deck",
+      "example": "gated",
+      "title": "Session Replay launch deck",
+      "creator": "diego",
+      "createdAt": "2026-11-29T20:45:00Z",
+      "review": "approved",
+      "exported": [
+        "pdf"
+      ],
+      "collections": [
+        "replay-launch"
+      ],
+      "featured": true,
+      "remixes": 3,
+      "versions": 4
+    },
+    {
+      "id": "g08",
+      "template": "flyer",
+      "example": "typical",
+      "title": "Analytics office hours poster",
+      "creator": "lena",
+      "createdAt": "2026-11-28T17:15:00Z",
+      "exported": [
+        "pdf"
+      ],
+      "collections": [
+        "enablement"
+      ],
+      "remixes": 7
+    },
+    {
+      "id": "g09",
+      "template": "social-card",
+      "example": "long",
+      "title": "Customer stories: support tickets",
+      "creator": "jordan",
+      "createdAt": "2026-11-27T13:00:00Z",
+      "exported": [
+        "png"
+      ],
+      "collections": [
+        "q1-analytics"
+      ]
+    },
+    {
+      "id": "g10",
+      "template": "one-pager",
+      "example": "gated",
+      "title": "FinServ Summit attendees",
+      "creator": "aisha",
+      "createdAt": "2026-11-26T19:20:00Z",
+      "review": "pending",
+      "collections": [
+        "fintech-summit"
+      ]
+    },
+    {
+      "id": "g11",
+      "template": "ad-set",
+      "example": "long",
+      "title": "Session Replay retargeting, wave 2",
+      "creator": "sam",
+      "createdAt": "2026-11-25T16:00:00Z",
+      "collections": [
+        "replay-launch"
+      ]
+    },
+    {
+      "id": "g12",
+      "template": "web-page",
+      "example": "long",
+      "title": "Experiment campaign landing page",
+      "creator": "diego",
+      "createdAt": "2026-11-24T21:30:00Z",
+      "review": "approved",
+      "collections": [
+        "experimentation"
+      ],
+      "remixes": 4,
+      "versions": 2
+    },
+    {
+      "id": "g13",
+      "template": "one-pager",
+      "example": "short",
+      "title": "Acme Co: quick intro",
+      "creator": "lena",
+      "createdAt": "2026-11-21T15:45:00Z",
+      "exported": [
+        "pdf"
+      ],
+      "collections": [
+        "enablement"
+      ],
+      "remixes": 3
+    },
+    {
+      "id": "g14",
+      "template": "social-card",
+      "example": "short",
+      "title": "Blog promo: ship, then measure",
+      "creator": "diego",
+      "createdAt": "2026-11-20T10:10:00Z",
+      "collections": [
+        "experimentation"
+      ]
+    },
+    {
+      "id": "g15",
+      "template": "flyer",
+      "example": "long",
+      "title": "Experiment workshop leave-behind",
+      "creator": "priya",
+      "createdAt": "2026-11-18T23:05:00Z",
+      "exported": [
+        "pdf"
+      ],
+      "collections": [
+        "experimentation",
+        "enablement"
+      ],
+      "remixes": 2
+    },
+    {
+      "id": "g16",
+      "template": "deck",
+      "example": "long",
+      "title": "Every layout, at its limits",
+      "creator": "maya",
+      "createdAt": "2026-11-14T17:30:00Z",
+      "collections": [
+        "enablement"
+      ]
+    },
+    {
+      "id": "g17",
+      "template": "social-card",
+      "example": "short",
+      "title": "Session Replay mobile: teaser",
+      "creator": "diego",
+      "createdAt": "2026-12-02T17:40:00Z",
+      "collections": [
+        "replay-launch"
+      ],
+      "remixes": 1,
+      "overrides": {
+        "slots.theme": "ink",
+        "slots.eyebrow": "Session Replay",
+        "slots.headline": "Watch the moments behind the metrics",
+        "slots.support": "Jump from any funnel step to the sessions behind it."
+      }
+    },
+    {
+      "id": "g18",
+      "template": "web-page",
+      "example": "typical",
+      "title": "Session Replay mobile landing page",
+      "creator": "tom",
+      "createdAt": "2026-12-02T15:10:00Z",
+      "collections": [
+        "replay-launch"
+      ],
+      "versions": 2,
+      "overrides": {
+        "slots.eyebrow": "Session Replay",
+        "slots.headline": "Every session behind every drop-off, on any device",
+        "slots.features_title": "From the chart to the session in one click"
+      }
+    },
+    {
+      "id": "g19",
+      "template": "social-card",
+      "example": "typical",
+      "title": "Product analytics series, post 5",
+      "creator": "jordan",
+      "createdAt": "2026-12-02T09:30:00Z",
+      "collections": [
+        "q1-analytics"
+      ],
+      "overrides": {
+        "slots.theme": "paper",
+        "slots.headline": "Retention is a habit you can see",
+        "slots.support": "Retention charts show which features bring people back."
+      }
+    },
+    {
+      "id": "g20",
+      "template": "one-pager",
+      "example": "typical",
+      "title": "Northwind Bank: exec summary",
+      "creator": "maya",
+      "createdAt": "2026-11-28T20:00:00Z",
+      "collections": [
+        "northwind"
+      ],
+      "review": "approved",
+      "exported": [
+        "pdf"
+      ],
+      "overrides": {
+        "slots.headline": "One view of every applicant’s journey, from first tap to funded"
+      }
+    },
+    {
+      "id": "g21",
+      "template": "deck",
+      "example": "typical",
+      "title": "Lumen Outfitters QBR",
+      "creator": "lena",
+      "createdAt": "2026-11-23T18:20:00Z",
+      "collections": [
+        "lumen"
+      ],
+      "exported": [
+        "pdf"
+      ],
+      "versions": 2,
+      "overrides": {
+        "deck.title": "Lumen × Amplitude",
+        "slides.0.slots.eyebrow": "Prepared for Lumen Outfitters",
+        "slides.0.slots.title": "Find the checkout drop-off, fix it this quarter"
+      }
+    },
+    {
+      "id": "g22",
+      "template": "flyer",
+      "example": "typical",
+      "title": "Experiment office hours poster",
+      "creator": "priya",
+      "createdAt": "2026-11-19T16:00:00Z",
+      "collections": [
+        "enablement",
+        "experimentation"
+      ],
+      "remixes": 2,
+      "overrides": {
+        "slots.theme": "paper",
+        "slots.eyebrow": "Experiment office hours",
+        "slots.headline": "Bring the test you’re not sure about"
+      }
+    },
+    {
+      "id": "g23",
+      "template": "ad-set",
+      "example": "short",
+      "title": "Experiment always-on, wave 1",
+      "creator": "sam",
+      "createdAt": "2026-11-17T14:00:00Z",
+      "collections": [
+        "experimentation"
+      ],
+      "exported": [
+        "png"
+      ],
+      "overrides": {
+        "slots.campaign": "Experiment always-on",
+        "slots.headline": "Test every change",
+        "slots.theme": "ink"
+      }
+    },
+    {
+      "id": "g24",
+      "template": "one-pager",
+      "example": "long",
+      "title": "Lumen Outfitters: checkout funnel",
+      "creator": "lena",
+      "createdAt": "2026-11-12T19:45:00Z",
+      "collections": [
+        "lumen"
+      ],
+      "exported": [
+        "pdf"
+      ],
+      "overrides": {
+        "slots.target_name": "Lumen Outfitters"
+      }
+    }
+  ],
+  "collections": [
+    {
+      "id": "northwind",
+      "name": "Northwind Bank",
+      "kind": "Account",
+      "description": "Everything for the Northwind onboarding deal.",
+      "owner": "maya"
+    },
+    {
+      "id": "q1-analytics",
+      "name": "Q1 product analytics",
+      "kind": "Campaign",
+      "description": "Paid and organic push on finding drop-off.",
+      "owner": "sam"
+    },
+    {
+      "id": "replay-launch",
+      "name": "Session Replay mobile launch",
+      "kind": "Launch",
+      "description": "Launch kit: deck, ads, social and landing page.",
+      "owner": "diego"
+    },
+    {
+      "id": "fintech-summit",
+      "name": "Fintech Summit",
+      "kind": "Event",
+      "description": "Booth and attendee material. The brand team reviews all of it.",
+      "owner": "aisha"
+    },
+    {
+      "id": "experimentation",
+      "name": "Experimentation, always on",
+      "kind": "Campaign",
+      "description": "Evergreen Experiment content for every channel.",
+      "owner": "diego"
+    },
+    {
+      "id": "lumen",
+      "name": "Lumen Outfitters",
+      "kind": "Account",
+      "description": "Retail account: checkout and repeat purchase.",
+      "owner": "lena"
+    },
+    {
+      "id": "enablement",
+      "name": "Enablement and office hours",
+      "kind": "Internal",
+      "description": "Posters, quick intros and reference decks for the field.",
+      "owner": "priya"
+    }
   ]
 }

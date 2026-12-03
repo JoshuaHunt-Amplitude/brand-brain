@@ -27,7 +27,7 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:4400**. That's the hub. Pick a sample in the left sidebar, edit the text on the page or in the inspector on the right, and export. Press **⌘K** (Ctrl K on Windows) for every action.
+Open **http://localhost:4400**. That's the hub. It opens on **Create**: say what you're making, paste or drop your notes, and Brand Brain drafts it from approved messaging, checks it and asks about anything it can't source. Refine it by asking ("for their CFO", "shorter"), click any text to edit it, then export or send it on. The visual editors (every field, layouts, image swaps) are one click away. Press **⌘K** (Ctrl K on Windows) for every action.
 
 To use it from Claude, run this and follow what it prints:
 
@@ -105,7 +105,9 @@ core/                  the shared engine: runs in the server AND the browser
   brief.js             copy brief for the AI
   runtime/             inlined into every output: auto-fit, inline editor, deck player
 server/                MCP server (index.js), loaders, logo + messaging connectors, PDF export
-hub/                   static brand hub (GitHub Pages): app.js shell, generator.js editor, gallery.js, ui.js menus + ⌘K
+hub/                   static brand hub (GitHub Pages): app.js shell, create.js + composer.js (prompt-first Create),
+                       anywhere.js (in Claude/ChatGPT concept), guidelines.js, gallery.js, generator.js editor,
+                       ui.js menus + ⌘K, views.css + themes.css (Studio, Paper and Grid themes)
 gallery/               SAMPLE gallery data: fictional people and assets
 config/                help channel, review gates, connectors
 scripts/               dev server, build, demo, visual test
@@ -119,6 +121,12 @@ The flow for every asset: **brief → AI writes slots → validate → brand che
 
 **Built:** local MCP server, one-pager and deck tools, copy brief, messaging (local file), brand checker, density coaching, review gates (watermark + export block), fit/overflow handling, inline editing, PDF export, hub with guidelines, visual regression tests, local generation log.
 
-**Preview (in the hub only):** social card, ad set (five sizes), flyer and landing page draft templates, marked `"status": "preview"`. You can try them in the hub, but the MCP server doesn't offer them to chat apps until the brand team approves them and the status changes to `"available"`. Also a gallery preview with sample creators and assets.
+**Preview (in the hub only):** social card, ad set (five sizes), flyer and landing page draft templates, marked `"status": "preview"`. You can try them in the hub, but the MCP server doesn't offer them to chat apps until the brand team approves them and the status changes to `"available"`. Also:
+
+- **Create, prompt first.** A brief box that takes notes, transcripts and files, writes every format you ask for at once, shows its assumptions as chips you can change, asks before using an unapproved number, and keeps versions. The writer is rule-based (`hub/composer.js`), a stand-in for a model: it only uses approved messaging and the user's own words. "Send to" copies an instruction for Claude rather than sending anything.
+- **In Claude and ChatGPT** (`#anywhere`): the plan for the same brain as an in-chat card (an MCP App), with the tools it needs.
+- **Gallery**: a showcase (brand team picks, fresh, most remixed), collections (kits per account or campaign, plus smart collections), and a filterable library. Remix starts a new brief from any asset or kit. All sample data.
+- **Guidelines**: Ask the brand, Check my copy, do/don't pairs, live contrast checks, logo misuse, and a copyable brief for any AI tool.
+- **Three interface themes**: Studio (default), Paper and Grid. Pick one from the palette button, or link to `?theme=paper` / `?theme=grid`.
 
 **Set aside for later** (see [docs/open-decisions.md](docs/open-decisions.md)): SSO and roles, admin panel, Salesforce/Marketo/Slack connectors, live Google Doc messaging sync, Figma token sync, Asana review tickets, PPTX/Google Slides export and import, per-size PNG export for ads, CMS publishing for web pages, hosted deployment and ChatGPT connector, a real gallery from the generation log, monthly reports.

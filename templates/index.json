@@ -7,6 +7,14 @@
       "kind": "document",
       "status": "preview",
       "tool": "generate_ad_set",
+      "summary": "Five standard display and social ad sizes from one headline, one call to action and one image.",
+      "useWhen": "Paid campaigns that need the same message across LinkedIn, Meta and display networks.",
+      "notFor": "Organic posts (use the social card), event promotion (route to the brand team), video ads.",
+      "page": {
+        "size": "artboard",
+        "width": "1920px",
+        "height": "1010px"
+      },
       "examples": [
         "long",
         "short",
@@ -24,6 +32,9 @@
       "kind": "deck",
       "status": "available",
       "tool": "generate_deck",
+      "summary": "A 16:9 HTML deck built from approved slide layouts, with speaker notes, on-brand motion, present mode and PDF export.",
+      "useWhen": "Customer presentations, internal updates, pitch narratives, QBR-style storytelling.",
+      "notFor": "Keynotes and event stage content (route to the brand team), launch decks before review.",
       "examples": [
         "gated",
         "long",
@@ -65,6 +76,14 @@
       "kind": "document",
       "status": "preview",
       "tool": "generate_flyer",
+      "summary": "A US Letter flyer or poster: a bold headline, up to three highlights, the practical details and a next step.",
+      "useWhen": "Office posters, internal sessions, customer leave-behinds that promote one thing.",
+      "notFor": "Conference and booth material (route to the brand team), detailed product sheets (use the one-pager).",
+      "page": {
+        "size": "letter",
+        "width": "8.5in",
+        "height": "11in"
+      },
       "examples": [
         "gated",
         "long",
@@ -83,6 +102,14 @@
       "kind": "document",
       "status": "available",
       "tool": "generate_one_pager",
+      "summary": "A single US Letter page tailored to one prospect or customer: their challenge, how Amplitude helps, proof, and a next step.",
+      "useWhen": "Sales or marketing follow-ups, account plans, leave-behinds for a specific company.",
+      "notFor": "Event handouts (route to the brand team), launch announcements, pricing sheets.",
+      "page": {
+        "size": "letter",
+        "width": "8.5in",
+        "height": "11in"
+      },
       "examples": [
         "empty",
         "gated",
@@ -109,6 +136,14 @@
       "kind": "document",
       "status": "preview",
       "tool": "generate_social_card",
+      "summary": "A 1080 × 1080 post for LinkedIn, X or Instagram: one idea, one stat or image, the logo.",
+      "useWhen": "Organic social posts that point to a report, blog post, customer story or product page.",
+      "notFor": "Paid ads (use the ad set), event promotion (route to the brand team), anything with more than one idea.",
+      "page": {
+        "size": "square",
+        "width": "1080px",
+        "height": "1080px"
+      },
       "examples": [
         "long",
         "short",
@@ -127,6 +162,14 @@
       "kind": "document",
       "status": "preview",
       "tool": "generate_web_page",
+      "summary": "A 1440px landing page draft: hero, three features, proof, a customer quote and a closing call to action.",
+      "useWhen": "Campaign landing pages and simple product pages that start as a draft for the web team.",
+      "notFor": "Changes to the live site, pricing pages, legal pages, anything outside the landing page layout.",
+      "page": {
+        "size": "web",
+        "width": "1440px",
+        "height": "2560px"
+      },
       "examples": [
         "long",
         "short",

@@ -15,7 +15,9 @@
 | Approval override | None. Gated assets stay DRAFT | How a reviewer marks an asset "approved" |
 | Preview templates | Social card, ad set, flyer, web page: hub only, marked Preview | Approve, change or drop each one. Then set `"status": "available"` |
 | Ad sizes | 1200×628, 300×250, 160×600, 728×90, 320×50 | Which sizes paid media actually buys |
-| Gallery | Sample data: 8 fictional people, 16 assets | Who can see whose assets; what "approved" means; how long to keep them |
+| Gallery | Sample data: 8 fictional people, 24 assets, 7 collections | Who can see whose assets; what "approved" means; who picks "Brand team picks"; how long to keep them |
+| Create | Rule-based composer, no model | Which model writes drafts (through the MCP server, or a hosted endpoint on AWS, GCP or Azure) and what it may read (call notes, CRM) |
+| Hub theme | Studio (dark) by default; Paper and Grid as options | Pick a default, or keep all three |
 
 ## Built on purpose, ready to extend
 
@@ -41,3 +43,5 @@
 7. Real gallery from the generation log (creator from SSO), then the monthly recap and an admin panel.
    The hub's gallery preview (`hub/gallery.js`) reads `gallery/sample-gallery.json`; point it at the log instead.
 8. Web pages via the CMS (Sanity), as drafts only, with human checkpoints.
+9. The in-chat card (see the hub's "In Claude and ChatGPT" page): add `compose_asset`, `export_asset`, `open_editor` and `find_assets` tools, and a `ui://` card resource linked with `_meta.ui.resourceUri` (MCP Apps; ChatGPT reads the same server).
+10. Swap `hub/composer.js` for a model call that returns the same `{ format, templateId, input, sources }` drafts, so the hub and the chat apps share one writer.

@@ -16,8 +16,36 @@ export function setAt(obj, path, value) {
     target = target[key];
   });
   const last = path[path.length - 1];
-  if (value === undefined) delete target[last];
+  // Clearing a list item keeps an empty entry: `delete` would leave a hole that
+  // shifts what the fields below it point at.
+  if (value === undefined) { if (Array.isArray(target)) target[last] = ''; else delete target[last]; }
   else target[last] = value;
+}
+
+/**
+ * Shrink an uploaded photo so it fits in browser storage (about 5 MB for
+ * everything). Anything over 2400 px on its long side, or over ~1.5 MB, is
+ * redrawn smaller. SVG, GIF and video are left alone.
+ * @returns {Promise<string>} a data URL
+ */
+export function shrinkImage(src, max = 2400) {
+  if (typeof src !== 'string' || !/^data:image\/(png|jpe?g|webp)/i.test(src)) return Promise.resolve(src);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const long = Math.max(img.naturalWidth, img.naturalHeight);
+      if (long <= max && src.length < 1_500_000) return resolve(src);
+      const k = Math.min(1, max / long);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.naturalWidth * k);
+      canvas.height = Math.round(img.naturalHeight * k);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      // PNGs may be transparent (logos, cut-outs), so they stay PNG.
+      resolve(/^data:image\/png/i.test(src) ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.86));
+    };
+    img.onerror = () => resolve(src);
+    img.src = src;
+  });
 }
 
 function h(tag, attrs = {}, ...children) {
@@ -164,7 +192,7 @@ function imageField(name, def, path, value, opts, help) {
       const f = e.target.files[0];
       if (!f) return;
       const reader = new FileReader();
-      reader.onload = () => choose({ src: reader.result, alt: f.name.replace(/\.[^.]+$/, ''), ...(f.type.startsWith('video/') ? { kind: 'video' } : {}) });
+      reader.onload = () => shrinkImage(reader.result).then((src) => choose({ src, alt: f.name.replace(/\.[^.]+$/, ''), ...(f.type.startsWith('video/') ? { kind: 'video' } : {}) }));
       reader.readAsDataURL(f);
     },
   });

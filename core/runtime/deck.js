@@ -100,6 +100,7 @@
     else if (key === 'ArrowLeft' || key === 'PageUp') { e.preventDefault(); go(index - 1); }
     else if (key === 'Home') go(0);
     else if (key === 'End') go(slides.length - 1);
+    else if (mode !== 'standalone') return; // N, O and F belong to the standalone file
     else if (key === 'n' || key === 'N') toggleNotes();
     else if (key === 'o' || key === 'O') toggleOverview();
     else if (key === 'f' || key === 'F') present();

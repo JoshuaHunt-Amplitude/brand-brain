@@ -43,6 +43,8 @@ export async function build({ quiet = false } = {}) {
     const layouts = schema.kind === 'deck' ? Object.keys(schema.layouts) : undefined;
     manifest.push({
       id, name: schema.name, kind: schema.kind, status: schema.status, tool: schema.tool?.name,
+      // Shown in the hub's guidelines (formats, sizes, when to use).
+      summary: schema.summary, useWhen: schema.useWhen, notFor: schema.notFor, page: schema.page,
       examples,
       layouts,
       layoutFiles: schema.kind === 'deck' ? await listFiles('layouts', '.html') : undefined,
