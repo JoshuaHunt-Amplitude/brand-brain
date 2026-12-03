@@ -125,7 +125,7 @@ The flow for every asset: **brief → AI writes slots → validate → brand che
 
 - **Create, prompt first.** A brief box that takes notes, transcripts and files, writes every format you ask for at once, shows its assumptions as chips you can change, asks before using an unapproved number, and keeps versions. The writer is rule-based (`hub/composer.js`), a stand-in for a model: it only uses approved messaging and the user's own words. "Send to" copies an instruction for Claude rather than sending anything.
 - **In Claude and ChatGPT** (`#anywhere`): the plan for the same brain as an in-chat card (an MCP App), with the tools it needs.
-- **Gallery**: a showcase (brand team picks, fresh, most remixed), collections (kits per account or campaign, plus smart collections), and a filterable library. Remix starts a new brief from any asset or kit. All sample data.
+- **Gallery**: a showcase (brand team picks, fresh, most remixed), collections (kits per account or campaign, plus smart collections), a filterable library, and My assets (every draft from your briefs, what you're editing and what you saved, grouped by brief). Remix starts a new brief from any asset or kit. Sample data, plus what you make in this browser.
 - **Guidelines**: Ask the brand, Check my copy, do/don't pairs, live contrast checks, logo misuse, and a copyable brief for any AI tool.
 - **Three interface themes**: Studio (default), Paper and Grid. Pick one from the palette button, or link to `?theme=paper` / `?theme=grid`.
 

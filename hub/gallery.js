@@ -2,17 +2,20 @@
  * Gallery (preview): every asset made with Brand Brain, who made it, and how
  * to find the good stuff once there are thousands.
  *
- * Three ways in, because a single stream of files turns into noise:
- *   Showcase     editorial: brand-team picks, fresh this week, most remixed,
- *                yours, and collections to browse
+ * Four ways in, because a single stream of files turns into noise:
+ *   Showcase     editorial: brand-team picks, your recent work, fresh this
+ *                week, most remixed, and collections to browse
  *   Collections  campaigns, accounts, launches and events, each a kit you can
  *                open or remix; plus smart collections that file themselves
  *   All assets   the searchable library: filters that stick, type tabs, grid
  *                or list, grouped by week
+ *   My assets    everything you made: every draft from every brief, what's
+ *                open in the editor, and what you saved, grouped by brief
  *
- * Today it reads SAMPLE data (gallery/sample-gallery.json) plus anything you
- * saved from Create in this browser. The real version reads the generation
- * log, where the creator comes from SSO.
+ * Today it reads SAMPLE data (gallery/sample-gallery.json) plus what you made
+ * in this browser. The real version reads the generation log, where the
+ * creator comes from SSO, so My assets also lists what you made in Claude
+ * and ChatGPT.
  *
  * Thumbnails are the real assets, rendered by the same engine and scaled
  * down, and only rendered once a card scrolls into view.
@@ -21,6 +24,7 @@ import { h, setAt } from './form.js';
 import { icon } from './icons.js';
 import { menu, registerCommands, store } from './ui.js';
 import { evaluateState, pageSize, renderState } from './engine.js';
+import { compose } from './composer.js';
 
 const STATUS = {
   approved: { label: 'Approved', cls: 'is-ok', help: 'Reviewed and approved by the brand team.' },
@@ -28,7 +32,13 @@ const STATUS = {
   ready: { label: 'Ready', cls: '', help: 'Self-serve: passed the brand check, no review needed.' },
 };
 const SORTS = { newest: 'Newest first', oldest: 'Oldest first', score: 'Highest score', remixes: 'Most remixed', title: 'Title A–Z' };
-const VIEWS = [['showcase', 'Showcase', 'sparkles'], ['collections', 'Collections', 'layout'], ['all', 'All assets', 'grid']];
+const VIEWS = [['showcase', 'Showcase', 'sparkles'], ['collections', 'Collections', 'layout'], ['all', 'All assets', 'grid'], ['mine', 'My assets', 'user']];
+/** Where each of your assets came from (My assets). */
+const SOURCES = {
+  editor: { label: 'In the editor', icon: 'cursor', help: 'Open in the visual editor. Picks up where you left off.' },
+  brief: { label: 'From your briefs', icon: 'sparkles', help: 'Every draft from every brief you started in Create.' },
+  saved: { label: 'Saved', icon: 'check', help: 'Saved to the gallery, where others can find it.' },
+};
 const KIND_ICON = { Account: 'doc', Campaign: 'megaphone', Launch: 'sparkles', Event: 'hash', Internal: 'book' };
 const AVATAR_COLORS = 6;
 const YOU = { id: 'you', name: 'You', title: 'Saved from Create', team: 'This browser' };
@@ -49,6 +59,7 @@ export function avatar(person, size = '') {
 }
 
 function when(iso) {
+  if (!iso) return '';
   const then = new Date(iso);
   const days = Math.floor((Date.now() - then.getTime()) / 864e5);
   if (days <= 0) return 'Today';
@@ -61,8 +72,37 @@ function bucket(time) {
   return days < 7 ? 'This week' : days < 31 ? 'This month' : 'Earlier';
 }
 
+const titleFor = (template, input) => (template.schema.kind === 'deck' ? input.deck?.title : input.slots?.target_name || input.slots?.campaign || input.slots?.headline) || template.schema.name;
+
 /**
- * @param {object} ctx { brand, env, data, mine, templates: { [id]: template }, tabFor(templateId), openCopy(item), remix(item) }
+ * Everything you made in this browser apart from saved gallery items (those
+ * come in as ctx.mine): every draft from every brief in Create, and what's
+ * open in the editor. Read before the gallery loads so its templates load too.
+ */
+export function collectWork(brand) {
+  const out = [];
+  for (const r of store.get('compose:recent') ?? []) {
+    const s = r?.session;
+    if (!s?.analysis?.formats?.length) continue;
+    let drafts;
+    try { drafts = compose(s.analysis, brand); } catch { continue; } // a brief saved by an older composer
+    for (const d of drafts) {
+      const input = structuredClone(d.input);
+      for (const [path, value] of Object.entries(s.overrides?.[d.templateId] ?? {})) {
+        try { setAt(input, JSON.parse(path), value); } catch { /* an edit to a field that no longer exists */ }
+      }
+      out.push({ id: `brief-${s.id}-${d.templateId}`, source: 'brief', briefId: s.id, brief: s.request, template: d.templateId, input, createdAt: s.updatedAt ?? s.at, version: s.versions?.length ?? 1, creator: 'you' });
+    }
+  }
+  for (const t of brand.manifest.templates) {
+    const input = store.get(`state:${t.id}`);
+    if (input && typeof input === 'object') out.push({ id: `editor-${t.id}`, source: 'editor', template: t.id, input, createdAt: store.get(`state-at:${t.id}`), creator: 'you' });
+  }
+  return out;
+}
+
+/**
+ * @param {object} ctx { brand, env, data, mine, work, templates: { [id]: template }, tabFor(templateId), openCopy(item), remix(item) }
  */
 export function gallery(ctx) {
   const { brand, env, data, templates, tabFor } = ctx;
@@ -73,7 +113,7 @@ export function gallery(ctx) {
   const cleanups = [];
 
   // Evaluate every item once: score, gates, status.
-  const items = [...(ctx.mine ?? []), ...data.items].map((item) => {
+  const evaluate = (item) => {
     const template = templates[item.template];
     const base = item.input ?? template?.examples[item.example]?.input;
     if (!template || !base) return null;
@@ -81,13 +121,27 @@ export function gallery(ctx) {
     for (const [path, value] of Object.entries(item.overrides ?? {})) setAt(input, path.split('.').map((p) => (/^\d+$/.test(p) ? Number(p) : p)), value);
     const ev = evaluateState(template, input, brand);
     const status = item.review === 'approved' ? 'approved' : ev.gate.triggered.length ? 'review' : 'ready';
-    return { collections: [], ...item, mine: item.creator === 'you', template, input, ev, status, person: people[item.creator] ?? YOU, tab: tabFor(item.template), time: new Date(item.createdAt).getTime() };
-  }).filter(Boolean);
-  const mineCount = items.filter((i) => i.mine).length;
+    const mine = item.creator === 'you';
+    return { collections: [], ...item, title: item.title ?? titleFor(template, input), mine, source: item.source ?? (mine ? 'saved' : null), template, input, ev, status, person: people[item.creator] ?? YOU, tab: tabFor(item.template), time: item.createdAt ? new Date(item.createdAt).getTime() : 0 };
+  };
+  const items = [...(ctx.mine ?? []), ...data.items].map(evaluate).filter(Boolean);
+
+  // My assets: your briefs' drafts and editor work, plus what you saved.
+  // Editor work that's untouched (still the example) or identical to a draft is skipped.
+  const seen = new Set(items.filter((i) => i.mine).map((i) => JSON.stringify(i.input)));
+  const work = (ctx.work ?? []).filter((raw) => {
+    const key = JSON.stringify(raw.input);
+    if (raw.source === 'editor' && (seen.has(key) || key === JSON.stringify(templates[raw.template]?.examples?.typical?.input ?? null))) return false;
+    seen.add(key);
+    return true;
+  }).map(evaluate).filter(Boolean);
+  const myItems = [...work, ...items.filter((i) => i.mine)].sort((a, b) => b.time - a.time);
+  const byId = new Map([...items, ...work].map((i) => [i.id, i]));
 
   // Saved filters stick, but only if they still point at something real.
   const saved = store.get('gallery:filters') ?? {};
-  const f = { view: 'showcase', collection: null, smart: null, type: 'all', creator: null, status: null, recent: false, mine: false, query: '', sort: 'newest', layout: 'grid', ...saved, query: '' };
+  const f = { view: 'showcase', collection: null, smart: null, type: 'all', creator: null, status: null, recent: false, source: null, query: '', sort: 'newest', layout: 'grid', ...saved, query: '' };
+  delete f.mine; // older saved filters
   if (!VIEWS.some(([v]) => v === f.view)) f.view = 'showcase';
   if (f.collection && !byCollection[f.collection]) f.collection = null;
   if (f.smart && !SMART.some((s) => s.id === f.smart)) f.smart = null;
@@ -96,6 +150,7 @@ export function gallery(ctx) {
   if (!SORTS[f.sort]) f.sort = 'newest';
   if (f.type !== 'all' && !items.some((i) => i.template.id === f.type)) f.type = 'all';
   if (!['grid', 'list'].includes(f.layout)) f.layout = 'grid';
+  if (f.source && !SOURCES[f.source]) f.source = null;
   const save = () => store.set('gallery:filters', { ...f, query: '' });
 
   // -------------------------------------------------------------------------
@@ -107,7 +162,7 @@ export function gallery(ctx) {
   let searchTimer;
   search.addEventListener('input', () => {
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => { f.query = search.value; if (f.query && f.view !== 'all') f.view = 'all'; draw(); }, 140);
+    searchTimer = setTimeout(() => { f.query = search.value; if (f.query && f.view !== 'all' && f.view !== 'mine') f.view = 'all'; draw(); }, 140);
   });
   cleanups.push(() => clearTimeout(searchTimer));
   const main = h('section', { class: 'gal' },
@@ -133,12 +188,12 @@ export function gallery(ctx) {
   const sideSection = (title, meta, links) => h('section', { class: 'sec' }, h('div', { class: 'sec-bar' }, h('span', { class: 'sec-head is-static' }, h('span', { class: 'sec-title', text: title }), h('span', { class: 'sec-meta', text: meta ?? '' }))), h('nav', { class: 'side-links' }, links));
   const side = [
     sideSection('Gallery', null, [
-      ...VIEWS.map(([id, label, ic]) => track(sideBtn(label, ic, id === 'all' ? items.length : id === 'collections' ? collections.length : null, () => set({ view: id, collection: null, smart: null, mine: false }), () => f.view === id && !f.collection && !f.smart && !f.mine))),
-      mineCount ? track(sideBtn('Yours', avatar(YOU, 'is-xs'), mineCount, () => set({ view: 'all', mine: true, collection: null, smart: null }), () => f.mine, 'Saved from Create in this browser')) : null,
-    ].filter(Boolean)),
-    sideSection('Smart collections', null, SMART.map((s) => track(sideBtn(s.label, s.icon, items.filter(s.rule).length, () => set({ view: 'all', smart: s.id, collection: null, mine: false }), () => f.smart === s.id, 'Files itself by rule')))),
-    sideSection('Collections', String(collections.length), collections.map((c) => track(sideBtn(c.name, KIND_ICON[c.kind] ?? 'layout', items.filter((i) => i.collections.includes(c.id)).length, () => set({ view: 'collections', collection: c.id, smart: null, mine: false }), () => f.collection === c.id, `${c.kind}: ${c.description}`)))),
-    sideSection('Creators', String(data.people.length), data.people.map((p) => track(sideBtn(p.name, avatar(p, 'is-xs'), items.filter((i) => i.creator === p.id).length, () => set({ view: 'all', creator: f.creator === p.id ? null : p.id, collection: null, smart: null, mine: false }), () => f.creator === p.id && f.view === 'all', `${p.title}, ${p.team}`)))),
+      ...VIEWS.map(([id, label, ic]) => track(sideBtn(label, ic, { all: items.length, collections: collections.length, mine: myItems.length }[id] ?? null, () => set({ view: id, collection: null, smart: null, source: null }), () => f.view === id && !f.collection && !f.smart,
+        id === 'mine' ? 'Everything you made: drafts from your briefs, editor work, saved assets' : null))),
+    ]),
+    sideSection('Smart collections', null, SMART.map((s) => track(sideBtn(s.label, s.icon, items.filter(s.rule).length, () => set({ view: 'all', smart: s.id, collection: null }), () => f.smart === s.id, 'Files itself by rule')))),
+    sideSection('Collections', String(collections.length), collections.map((c) => track(sideBtn(c.name, KIND_ICON[c.kind] ?? 'layout', items.filter((i) => i.collections.includes(c.id)).length, () => set({ view: 'collections', collection: c.id, smart: null }), () => f.collection === c.id, `${c.kind}: ${c.description}`)))),
+    sideSection('Creators', String(data.people.length), data.people.map((p) => track(sideBtn(p.name, avatar(p, 'is-xs'), items.filter((i) => i.creator === p.id).length, () => set({ view: 'all', creator: f.creator === p.id ? null : p.id, collection: null, smart: null }), () => f.creator === p.id && f.view === 'all', `${p.title}, ${p.team}`)))),
   ];
 
   function set(patch) {
@@ -157,7 +212,7 @@ export function gallery(ctx) {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       io.unobserve(e.target);
-      const item = items.find((i) => i.id === e.target.dataset.item);
+      const item = byId.get(e.target.dataset.item);
       const frame = e.target.querySelector('iframe');
       if (!item || !frame) continue;
       if (!html.has(item.id)) {
@@ -233,12 +288,42 @@ export function gallery(ctx) {
   }
 
   /** A horizontal shelf with a "See all" that opens the library filtered. */
-  function shelf(title, sub, list, seeAll) {
+  function shelf(title, sub, list, seeAll, render = card) {
     if (!list.length) return null;
     return h('section', { class: 'shelf' },
       h('div', { class: 'shelf-head' }, h('div', {}, h('h2', { text: title }), sub ? h('p', { class: 'muted', text: sub }) : null),
         seeAll ? h('button', { type: 'button', class: 'text-btn', onclick: seeAll }, `See all ${list.length}`, icon('chevronRight', { size: 14 })) : null),
-      h('div', { class: 'shelf-track' }, list.slice(0, 8).map((i) => card(i))));
+      h('div', { class: 'shelf-track' }, list.slice(0, 8).map((i) => render(i))));
+  }
+
+  // ---- My assets: your own cards say where each one came from, and open it there
+  function openBrief(item) {
+    const r = (store.get('compose:recent') ?? []).find((x) => x.id === item.briefId);
+    if (!r) return ctx.openCopy(item);
+    store.set('compose:session', r.session);
+    location.hash = 'create';
+  }
+  const openMine = (item) => (item.source === 'brief' ? openBrief(item) : item.source === 'editor' && item.tab ? (location.hash = item.tab.id) : ctx.openCopy(item));
+  const myActions = (item) => h('span', { class: 'gal-acts' },
+    item.source === 'brief' ? [
+      h('button', { type: 'button', class: 'gal-act', title: 'Fine-tune it in the visual editor', onclick: () => ctx.openCopy(item) }, icon('cursor', { size: 13 }), h('span', { text: 'Edit visually' })),
+      h('button', { type: 'button', class: 'gal-act is-ai', title: 'Back to the brief, its thread and versions', onclick: () => openBrief(item) }, icon('sparkles', { size: 13 }), h('span', { text: 'Open brief' }))]
+    : item.source === 'editor' ? h('button', { type: 'button', class: 'gal-act is-ai', onclick: () => openMine(item) }, icon('cursor', { size: 13 }), h('span', { text: 'Open in editor' }))
+    : [h('button', { type: 'button', class: 'gal-act', onclick: () => ctx.openCopy(item) }, icon('cursor', { size: 13 }), h('span', { text: 'Open a copy' })),
+      h('button', { type: 'button', class: 'gal-act is-ai', onclick: () => ctx.remix(item) }, icon('sparkles', { size: 13 }), h('span', { text: 'Remix' }))]);
+  // Inside a brief's group the brief is the heading, so the card just says which version.
+  const sourceText = (item) => (item.source === 'brief' ? [`Draft v${item.version}`, item.brief].filter(Boolean).join(' · ') : item.source === 'editor' ? 'Open in the editor' : 'Saved to the gallery');
+  function myCard(item) {
+    return h('article', { class: 'gal-card is-mine', tabindex: '0', role: 'button', 'aria-label': `Open ${item.title}`,
+      onclick: (e) => { if (!e.target.closest('.gal-act')) openMine(item); }, onkeydown: (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); openMine(item); } } },
+      thumb(item),
+      myActions(item),
+      h('div', { class: 'gal-info' },
+        h('p', { class: 'gal-name', text: item.title }),
+        h('p', { class: 'gal-source', title: SOURCES[item.source]?.help }, icon(SOURCES[item.source]?.icon ?? 'doc', { size: 12 }), h('span', { text: sourceText(item) })),
+        h('div', { class: 'gal-foot' }, statusChip(item),
+          h('span', { class: 'gal-score', title: 'Brand check score' }, String(item.ev.check.score)),
+          h('span', { class: 'gal-date', title: item.createdAt ? new Date(item.createdAt).toLocaleString() : 'Not edited yet', text: when(item.createdAt) }))));
   }
 
   function collectionCard(c) {
@@ -269,13 +354,12 @@ export function gallery(ctx) {
     const [hero, ...rest] = picks;
     const fresh = items.filter((i) => i.time >= weekAgo).sort((a, b) => b.time - a.time);
     const remixed = items.filter((i) => i.remixes).sort((a, b) => b.remixes - a.remixes);
-    const yours = items.filter((i) => i.mine);
     const review = items.filter((i) => i.status === 'review');
     return h('div', { class: 'showcase' },
       hero ? h('section', { class: 'feature' },
         h('div', { class: 'shelf-head' }, h('div', {}, h('h2', { text: 'Brand team picks' }), h('p', { class: 'muted', text: 'Good examples to copy. Chosen by the brand team every week.' }))),
         h('div', { class: 'feature-grid' }, card(hero, { big: true }), h('div', { class: 'feature-side' }, rest.slice(0, 2).map((i) => card(i))))) : null,
-      yours.length ? shelf('Yours', 'Saved from Create in this browser.', yours, () => set({ view: 'all', mine: true })) : null,
+      shelf('Your recent work', 'Drafts from your briefs, what you’re editing, and what you saved.', myItems, () => set({ view: 'mine', source: null }), myCard),
       shelf('Fresh this week', 'Newest first, from everyone.', fresh, () => set({ view: 'all', recent: true, status: null, smart: null })),
       shelf('Most remixed', 'Briefs other people keep starting from.', remixed, () => set({ view: 'all', sort: 'remixes', recent: false })),
       h('section', { class: 'shelf' },
@@ -332,7 +416,7 @@ export function gallery(ctx) {
   const sortBtn = h('button', { type: 'button', class: 'tool-btn gal-filter', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: () => menu(sortBtn, Object.entries(SORTS).map(([id, label]) => ({ label, active: f.sort === id, run: () => set({ sort: id }) })), { align: 'end' }) });
   const layoutToggle = h('div', { class: 'segmented gal-view', role: 'radiogroup', 'aria-label': 'Layout' },
     ['grid', 'list'].map((v) => h('button', { type: 'button', class: 'seg-item', role: 'radio', 'data-view': v, title: v === 'grid' ? 'Grid' : 'List', 'aria-label': v === 'grid' ? 'Grid' : 'List', onclick: () => set({ layout: v }) }, icon(v === 'grid' ? 'grid' : 'notes', { size: 14 }))));
-  const clearAll = () => { search.value = ''; set({ type: 'all', creator: null, status: null, recent: false, query: '', smart: null, mine: false, collection: null }); };
+  const clearAll = () => { search.value = ''; set({ type: 'all', creator: null, status: null, recent: false, query: '', smart: null, source: null, collection: null }); };
 
   function library() {
     const q = f.query.trim().toLowerCase();
@@ -341,7 +425,6 @@ export function gallery(ctx) {
     const matchesBase = (i) => (!f.creator || i.creator === f.creator)
       && (!f.status || i.status === f.status)
       && (!f.recent || i.time >= weekAgo)
-      && (!f.mine || i.mine)
       && (!smart || smart.rule(i))
       && (!q || textOf(i).includes(q));
     const base = items.filter(matchesBase);
@@ -374,7 +457,6 @@ export function gallery(ctx) {
 
     const active = [
       smart ? [smart.label, () => set({ smart: null })] : null,
-      f.mine ? ['Yours', () => set({ mine: false })] : null,
       q ? [`“${f.query.trim()}”`, () => { search.value = ''; set({ query: '' }); }] : null,
     ].filter(Boolean);
     const bar = h('div', { class: 'gal-bar' }, creatorBtn, statusBtn,
@@ -400,16 +482,69 @@ export function gallery(ctx) {
     return h('div', { class: 'library' }, bar, typeTabs, results);
   }
 
+  // -------------------------------------------------------------------------
+  // My assets: everything you made, grouped the way you made it
+  // -------------------------------------------------------------------------
+  function mineView() {
+    const head = h('header', { class: 'mine-head' },
+      h('div', {},
+        h('h2', { text: 'My assets' }),
+        h('p', { class: 'muted', text: 'Every draft from your briefs, what you’re editing, and what you saved. Drafts stay yours until you save them to the gallery.' })),
+      h('p', { class: 'mine-note', title: 'The real version reads the generation log, signed in with SSO.' }, icon('user', { size: 13 }), h('span', { text: 'This browser for now. With sign-in, what you make in Claude and ChatGPT shows up here too.' })));
+    if (!myItems.length) {
+      return h('div', { class: 'mine' }, head,
+        h('div', { class: 'gal-empty mine-empty' }, icon('sparkles', { size: 20 }),
+          h('p', { class: 'mine-empty-title', text: 'Nothing here yet' }),
+          h('p', { text: 'Everything you make lands here on its own. Start a brief and its drafts show up as you go.' }),
+          h('a', { class: 'btn is-primary', href: '#create' }, icon('sparkles', { size: 14 }), h('span', { text: 'Start a brief' }))));
+    }
+    const q = f.query.trim().toLowerCase();
+    const textOf = (i) => `${i.title} ${i.brief ?? ''} ${i.template.schema.name} ${JSON.stringify(i.input.slots ?? i.input.slides ?? '')}`.toLowerCase();
+    const base = myItems.filter((i) => !q || textOf(i).includes(q));
+    const shown = base.filter((i) => !f.source || i.source === f.source);
+    const tabs = h('div', { class: 'gal-types', role: 'tablist', 'aria-label': 'Where it came from' },
+      h('button', { type: 'button', role: 'tab', class: `gal-tab${!f.source ? ' is-on' : ''}`, 'aria-selected': String(!f.source), onclick: () => set({ source: null }) }, 'All', h('span', { class: 'gal-tab-n', text: String(base.length) })),
+      Object.entries(SOURCES).map(([id, s]) => {
+        const n = base.filter((i) => i.source === id).length;
+        return n ? h('button', { type: 'button', role: 'tab', class: `gal-tab${f.source === id ? ' is-on' : ''}`, 'aria-selected': String(f.source === id), title: s.help, onclick: () => set({ source: id }) },
+          icon(s.icon, { size: 14 }), s.label, h('span', { class: 'gal-tab-n', text: String(n) })) : null;
+      }));
+    if (!shown.length) {
+      return h('div', { class: 'mine' }, head, tabs, h('div', { class: 'gal-empty' }, icon('search', { size: 20 }), h('p', { text: 'Nothing of yours matches that.' }),
+        h('button', { type: 'button', class: 'btn', onclick: clearAll, text: 'Clear filters' })));
+    }
+    const groups = [];
+    const editing = shown.filter((i) => i.source === 'editor');
+    if (editing.length) groups.push(h('section', { class: 'mine-group' }, h('h3', { class: 'kit-h' }, icon('cursor', { size: 14 }), h('span', { text: 'Open in the editor' }), h('span', { class: 'muted', text: String(editing.length) })), h('div', { class: 'gal-grid' }, editing.map(myCard))));
+    // One group per brief, newest first: a brief that made three formats reads as one kit.
+    const briefs = [...new Set(shown.filter((i) => i.source === 'brief').map((i) => i.briefId))];
+    for (const id of briefs) {
+      const list = shown.filter((i) => i.briefId === id);
+      const first = list[0];
+      groups.push(h('section', { class: 'mine-group brief-group' },
+        h('div', { class: 'brief-head' },
+          h('span', { class: 'tile' }, icon('sparkles')),
+          h('div', { class: 'brief-text' },
+            h('p', { class: 'brief-req', text: first.brief }),
+            h('p', { class: 'brief-meta', text: [list.length === 1 ? '1 draft' : `${list.length} drafts`, list.map((i) => i.template.schema.name).join(', '), `v${first.version}`, when(first.createdAt)].filter(Boolean).join(' · ') })),
+          h('button', { type: 'button', class: 'btn', title: 'Back to the brief, its thread and versions', onclick: () => openBrief(first) }, h('span', { text: 'Open brief' }), icon('chevronRight', { size: 14 }))),
+        h('div', { class: 'gal-grid' }, list.map((i) => myCard({ ...i, brief: null })))));
+    }
+    const savedList = shown.filter((i) => i.source === 'saved');
+    if (savedList.length) groups.push(h('section', { class: 'mine-group' }, h('h3', { class: 'kit-h' }, icon('check', { size: 14 }), h('span', { text: 'Saved to the gallery' }), h('span', { class: 'muted', text: String(savedList.length) })), h('div', { class: 'gal-grid' }, savedList.map(myCard))));
+    return h('div', { class: 'mine' }, head, tabs, h('div', { class: 'mine-groups' }, groups));
+  }
+
   function draw() {
-    viewTabs.replaceChildren(...VIEWS.map(([id, label]) => h('button', { type: 'button', class: `seg-item${f.view === id ? ' is-on' : ''}`, 'aria-pressed': String(f.view === id), text: label, onclick: () => set({ view: id, collection: null, smart: null, mine: false }) })));
-    const content = f.view === 'showcase' ? showcase() : f.view === 'collections' ? collectionsView() : library();
+    viewTabs.replaceChildren(...VIEWS.map(([id, label]) => h('button', { type: 'button', class: `seg-item${f.view === id ? ' is-on' : ''}`, 'aria-pressed': String(f.view === id), text: label, onclick: () => set({ view: id, collection: null, smart: null, source: null }) })));
+    const content = f.view === 'showcase' ? showcase() : f.view === 'collections' ? collectionsView() : f.view === 'mine' ? mineView() : library();
     body.replaceChildren(content);
     mount(body);
     sideLinks.forEach((b) => b.setAttribute('aria-current', String(!!b.isOn())));
   }
 
   cleanups.push(registerCommands(() => [
-    ...VIEWS.map(([id, label, ic]) => ({ group: 'Gallery', label: `Gallery: ${label}`, icon: ic, run: () => set({ view: id, collection: null, smart: null, mine: false }) })),
+    ...VIEWS.map(([id, label, ic]) => ({ group: 'Gallery', label: `Gallery: ${label}`, icon: ic, run: () => set({ view: id, collection: null, smart: null, source: null }) })),
     ...SMART.map((s) => ({ group: 'Gallery', label: s.label, icon: s.icon, keywords: 'smart collection', run: () => set({ view: 'all', smart: s.id }) })),
     ...collections.map((c) => ({ group: 'Collections', label: c.name, icon: KIND_ICON[c.kind] ?? 'layout', keywords: `${c.kind} ${c.description}`, run: () => set({ view: 'collections', collection: c.id }) })),
     { group: 'Gallery', label: 'Clear gallery filters', icon: 'x', run: clearAll },

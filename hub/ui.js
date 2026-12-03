@@ -77,22 +77,51 @@ export function closeMenu() { closeOpenMenu?.(); }
 
 /**
  * @param {HTMLElement} anchor
- * @param {Array<{label, icon?, hint?, active?, run} | {heading}>} items
+ * @param {Array<Item | {heading}> | (() => Array<Item | {heading}>)} items
+ *   Item: { label, icon?, hint?, active?, disabled?, run, check? }
+ *   `check: true` makes a multi-select row: a checkbox on the left, and
+ *   picking it toggles in place and keeps the menu open. Pass `items` as a
+ *   function so the menu can re-read every row's state after each toggle.
+ * @param {{ align?: 'start'|'end', onClose?: () => void }} opts
  */
-export function menu(anchor, items, { align = 'start' } = {}) {
+export function menu(anchor, items, { align = 'start', onClose } = {}) {
   const wasOpen = anchor.getAttribute('aria-expanded') === 'true';
   closeMenu();
   if (wasOpen) return;
+  const read = () => (typeof items === 'function' ? items() : items);
+  let rows = []; // [{ el, item }] for every row that isn't a heading
   const buttons = [];
-  const panel = h('div', { class: 'menu glass', role: 'menu' }, items.map((item) => {
+  const panel = h('div', { class: 'menu glass', role: 'menu' }, read().map((item) => {
     if (item.heading) return h('div', { class: 'menu-heading', text: item.heading });
-    const b = h('button', { type: 'button', role: 'menuitem', class: `menu-item${item.active ? ' is-on' : ''}`, disabled: !!item.disabled, onclick: () => { closeMenu(); item.run(); } },
+    const row = { item };
+    const b = h('button', { type: 'button', role: item.check ? 'menuitemcheckbox' : 'menuitem', 'aria-checked': item.check ? String(!!item.active) : null,
+      class: `menu-item${item.check ? ' is-check' : ''}${item.active ? ' is-on' : ''}`, disabled: !!item.disabled,
+      onclick: () => {
+        if (!row.item.check) { closeMenu(); row.item.run(); return; }
+        row.item.run();
+        sync();
+      } },
+      item.check ? h('span', { class: 'menu-box', 'aria-hidden': 'true' }, icon('check', { size: 11 })) : null,
       item.icon ? (typeof item.icon === 'string' ? icon(item.icon) : item.icon) : null,
       h('span', { class: 'menu-label', text: item.label }),
-      item.active ? icon('check', { size: 14, className: 'menu-check' }) : item.hint ? h('span', { class: 'menu-hint', text: item.hint }) : null);
+      item.hint ? h('span', { class: 'menu-hint', text: item.hint }) : null,
+      item.check ? null : icon('check', { size: 14, className: 'menu-check' }));
+    row.el = b;
+    rows.push(row);
     buttons.push(b);
     return b;
   }));
+  /** After a toggle: re-read the items and update each row in place (so the checkbox animates). */
+  const sync = () => {
+    const next = read().filter((item) => !item.heading);
+    next.forEach((item, i) => {
+      const row = rows[i];
+      if (!row) return;
+      row.item = item;
+      row.el.classList.toggle('is-on', !!item.active);
+      if (item.check) row.el.setAttribute('aria-checked', String(!!item.active));
+    });
+  };
   document.body.append(panel);
   anchor.setAttribute('aria-expanded', 'true');
 
@@ -123,6 +152,8 @@ export function menu(anchor, items, { align = 'start' } = {}) {
     document.removeEventListener('keydown', onKey, true);
     window.removeEventListener('blur', closeMenu);
     closeOpenMenu = null;
+    rows = [];
+    onClose?.();
   };
   (buttons.find((b) => b.classList.contains('is-on')) ?? buttons[0])?.focus();
 }

@@ -84,21 +84,97 @@ export function guidelines(ctx) {
   // -------------------------------------------------------------------------
   // Built on first search: it reads values (like product names) set up further down.
   let index = null;
-  const askInput = h('input', { type: 'search', class: 'ask-input', placeholder: 'Ask the brand: “Can I use emoji?”, “What’s our boilerplate?”', 'aria-label': 'Ask the brand' });
-  const askResults = h('div', { class: 'ask-results', role: 'status', 'aria-live': 'polite' });
-  const runAsk = (q) => {
-    index ??= buildIndex();
-    const hits = search(index, q);
-    askResults.replaceChildren(...(!q.trim() ? [] : hits.length ? hits.map((hit) => h('button', { type: 'button', class: 'ask-hit', onclick: () => jump(hit.section) },
-      h('span', { class: 'ask-sec', text: GUIDE.find(([g]) => g === hit.section)?.[1] ?? hit.section }),
-      h('span', { class: 'ask-title', text: hit.title }),
-      h('span', { class: 'ask-text', text: hit.text }))) : [h('p', { class: 'ask-none', text: `Nothing in the guidelines answers that yet. Ask in ${channel}; in Claude, the model can reason from the full guidelines.` })]));
+  const askInput = h('input', { type: 'search', class: 'ask-input', placeholder: 'Ask the brand: “Can I use emoji?”, “What’s our boilerplate?”', 'aria-label': 'Ask the brand', autocomplete: 'off' });
+  // Answers ease in instead of snapping:
+  //   - the panel animates to its new height, so the page below glides rather than jumps
+  //   - answers that still match stay where they are; only new ones fade up, one after another
+  //   - "no answer" waits for a pause in typing; until then the last answers stay, dimmed
+  const askCard = h('div', { class: 'ask-card' });
+  const askList = h('div', { class: 'ask-list' }, askCard);
+  const askPanel = h('div', { class: 'ask-panel', role: 'status', 'aria-live': 'polite' }, askList);
+  let rows = new Map(); // answer key → its row, so a row that still matches is never rebuilt
+  let topHit = null;
+  let open = false;
+  let askTimer = null;
+  let noneTimer = null;
+  let closeTimer = null;
+  const fitPanel = () => { askPanel.style.height = open ? `${askList.offsetHeight}px` : '0px'; };
+  const askRo = new ResizeObserver(fitPanel);
+  askRo.observe(askList);
+  cleanups.push(() => { askRo.disconnect(); clearTimeout(askTimer); clearTimeout(noneTimer); clearTimeout(closeTimer); });
+  const setOpen = (next) => {
+    clearTimeout(closeTimer);
+    if (next === open) return;
+    open = next;
+    askPanel.classList.toggle('is-open', open);
+    fitPanel();
+    // Empty the panel only once it has eased shut.
+    if (!open) closeTimer = setTimeout(() => { askCard.replaceChildren(); rows = new Map(); topHit = null; }, 360);
+  };
+  const enter = (el, i) => {
+    el.classList.add('is-new');
+    el.style.setProperty('--i', String(i));
+    el.addEventListener('animationend', () => el.classList.remove('is-new'), { once: true });
+    return el;
+  };
+  const showHits = (hits) => {
+    const next = new Map();
+    let fresh = 0;
+    for (const hit of hits) {
+      const key = `${hit.section}|${hit.title}|${hit.text}`;
+      next.set(key, rows.get(key) ?? enter(h('button', { type: 'button', class: 'ask-hit', onclick: () => jump(hit.section) },
+        h('span', { class: 'ask-sec', text: GUIDE.find(([g]) => g === hit.section)?.[1] ?? hit.section }),
+        h('span', { class: 'ask-title', text: hit.title }),
+        h('span', { class: 'ask-text', text: hit.text }),
+        h('span', { class: 'ask-go', 'aria-hidden': 'true' }, icon('chevronRight', { size: 14 }))), fresh++));
+    }
+    const same = next.size === rows.size && [...next.keys()].every((k, i) => [...rows.keys()][i] === k);
+    rows = next;
+    topHit = hits[0];
+    askCard.classList.remove('is-stale');
+    if (!same) askCard.replaceChildren(...next.values());
+    setOpen(true);
+  };
+  const showNone = () => {
+    rows = new Map();
+    topHit = null;
+    askCard.classList.remove('is-stale');
+    askCard.replaceChildren(enter(h('p', { class: 'ask-none' }, icon('search', { size: 14 }),
+      h('span', { text: `Nothing in the guidelines answers that yet. Ask in ${channel}; in Claude, the model can reason from the full guidelines.` })), 0));
+    setOpen(true);
+  };
+  const runAsk = (q, { now = false } = {}) => {
+    clearTimeout(askTimer);
+    clearTimeout(noneTimer);
+    const go = () => {
+      if (!q.trim()) return setOpen(false);
+      index ??= buildIndex();
+      const hits = search(index, q);
+      if (hits.length) return showHits(hits);
+      if (open && rows.size) askCard.classList.add('is-stale');
+      noneTimer = setTimeout(showNone, now ? 0 : 650);
+    };
+    if (now) go(); else askTimer = setTimeout(go, 90);
   };
   askInput.addEventListener('input', () => runAsk(askInput.value));
+  askInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && topHit) { e.preventDefault(); jump(topHit.section); }
+    else if (e.key === 'ArrowDown' && rows.size) { e.preventDefault(); rows.values().next().value.focus(); }
+    else if (e.key === 'Escape' && askInput.value) { e.preventDefault(); askInput.value = ''; runAsk('', { now: true }); }
+  });
+  // Arrow keys move between answers; Escape goes back to the box.
+  askCard.addEventListener('keydown', (e) => {
+    const list = [...askCard.querySelectorAll('.ask-hit')];
+    const i = list.indexOf(document.activeElement);
+    if (i < 0) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); list[i + 1]?.focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); (list[i - 1] ?? askInput).focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); askInput.focus(); }
+  });
   const ask = h('div', { class: 'ask' },
     h('label', { class: 'ask-box' }, icon('search', { size: 16 }), askInput),
-    h('div', { class: 'ask-sugs' }, ASK_SUGGESTIONS.map((s) => h('button', { type: 'button', class: 'sug', text: s, onclick: () => { askInput.value = s; runAsk(s); } }))),
-    askResults);
+    h('div', { class: 'ask-sugs' }, ASK_SUGGESTIONS.map((s) => h('button', { type: 'button', class: 'sug', text: s, onclick: () => { askInput.value = s; runAsk(s, { now: true }); } }))),
+    askPanel);
 
   const whoWeSound = voiceMd.sections['Who we sound like']?.trim() ?? '';
   const overview = h('header', { id: 'g-start', class: 'g-head g-section is-first' },

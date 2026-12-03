@@ -412,8 +412,12 @@ export function generator(template, ctx) {
   }
   let saveWarned = false;
   let previewStale = false; // inline edits update the page in place, not from a fresh render
+  let savedJson = JSON.stringify(state); // what's on disk, so "last edited" only moves on a real change
   function save() {
-    if (store.set(`state:${template.id}`, state) || saveWarned) return;
+    const ok = store.set(`state:${template.id}`, state);
+    const json = ok ? JSON.stringify(state) : savedJson;
+    if (json !== savedJson) { savedJson = json; store.set(`state-at:${template.id}`, new Date().toISOString()); } // My assets sorts by this
+    if (ok || saveWarned) return;
     saveWarned = true;
     toast('This browser couldn’t save your changes (storage is full, usually from a large image). Download the HTML to keep them.', { timeout: 9000 });
   }

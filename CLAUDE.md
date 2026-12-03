@@ -39,7 +39,7 @@ readable and commented, and explain what you changed in plain language.
   the user's own words, asks instead of inventing), `hub/anywhere.js` (concept
   page: Brand Brain inside Claude and ChatGPT), `hub/guidelines.js` (living
   guidelines, Ask, Check my copy), `hub/gallery.js` (showcase, collections,
-  library), `hub/generator.js` (the visual editor: canvas, inspector, slide
+  library, My assets), `hub/generator.js` (the visual editor: canvas, inspector, slide
   strip), `hub/engine.js` (pipeline shared by all of them), `hub/form.js`
   (fields from schema), `hub/ui.js` (menus, toasts, ⌘K palette), `hub/icons.js`
 - Hub styles: `hub/hub.css` (shell, editor, shared parts), `hub/views.css`

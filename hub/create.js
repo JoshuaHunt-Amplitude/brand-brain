@@ -76,6 +76,9 @@ const DESTINATIONS = [
   { id: 'figma', label: 'Figma', icon: 'layout', field: 'File', placeholder: 'Q1 campaign', how: 'Placed as an editable frame with the Figma connector.' },
 ];
 
+const MAX_BRIEFS = 30; // kept in this browser, all listed in Gallery → My assets
+const SIDEBAR_BRIEFS = 6; // shown under Recent briefs
+
 const words = (text) => (String(text).match(/\S+/g) ?? []).length;
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const isTextFile = (f) => /\.(txt|md|markdown|csv|json|html?|vtt|srt|xml|yaml|yml)$/i.test(f.name) || /^text\//.test(f.type);
@@ -117,10 +120,11 @@ export function create(ctx) {
     const fileInput = h('input', { type: 'file', multiple: true, hidden: true, accept: '.txt,.md,.markdown,.csv,.json,.html,.vtt,.srt,.pdf,.docx', onchange: () => { addFiles([...fileInput.files]); fileInput.value = ''; } });
     let picked = remixing ? remixing.templates.map((t) => FORMATS.find((f) => f.template === t)?.id).filter(Boolean) : []; // explicit formats; empty = let Brand Brain decide
     if (remixing) area.value = remixing.request;
-    const formatBtn = h('button', { type: 'button', class: 'cx-tool', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: () => menu(formatBtn, [
+    // Formats are multi-select: checkboxes, and the menu stays open while you pick.
+    const formatBtn = h('button', { type: 'button', class: 'cx-tool', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: () => menu(formatBtn, () => [
       { label: 'Decide from my request', icon: 'sparkles', active: !picked.length, run: () => { picked = []; drawFormat(); } },
       { heading: 'Or pick formats' },
-      ...FORMATS.map((f) => ({ label: f.label, icon: f.icon, active: picked.includes(f.id), run: () => { picked = picked.includes(f.id) ? picked.filter((x) => x !== f.id) : [...picked, f.id]; drawFormat(); } })),
+      ...FORMATS.map((f) => ({ check: true, label: f.label, icon: f.icon, active: picked.includes(f.id), run: () => { const on = !picked.includes(f.id); picked = FORMATS.map((x) => x.id).filter((id) => (id === f.id ? on : picked.includes(id))); drawFormat(); } })),
     ]) });
     const drawFormat = () => formatBtn.replaceChildren(icon(picked.length ? FORMATS.find((f) => f.id === picked[0]).icon : 'sparkles', { size: 14 }),
       h('span', { text: picked.length ? picked.map((id) => FORMATS.find((f) => f.id === id).label).join(' + ') : 'Any format' }), icon('chevronDown', { size: 12 }));
@@ -259,11 +263,14 @@ export function create(ctx) {
   }
 
   function save() {
+    session.updatedAt = new Date().toISOString();
     store.set('compose:session', session);
     // The same brief run again replaces its older entry rather than listing twice.
+    // Keep a long history (My assets in the gallery lists every brief); fall back
+    // to a short one if the browser's storage is full of pasted notes.
     const recent = (store.get('compose:recent') ?? []).filter((r) => r.id !== session.id && r.request !== session.request);
     recent.unshift({ id: session.id, request: session.request, formats: session.analysis.formats, at: session.at, session });
-    store.set('compose:recent', recent.slice(0, 6));
+    if (!store.set('compose:recent', recent.slice(0, MAX_BRIEFS))) store.set('compose:recent', recent.slice(0, SIDEBAR_BRIEFS));
     drawRecent();
   }
 
@@ -363,8 +370,22 @@ export function create(ctx) {
     };
     const change = (patch, said) => { Object.assign(session.analysis, patch); userSays(said); commit('change', { text: `Updated. ${said}.` }); };
     return h('div', { class: 'as', 'aria-label': 'Assumptions' },
-      chip('Format', a.formats.map((id) => FORMATS.find((f) => f.id === id).label).join(', '), (b) => menu(b, FORMATS.map((f) => ({ label: f.label, icon: f.icon, active: a.formats.includes(f.id),
-        run: () => { const next = a.formats.includes(f.id) ? a.formats.filter((x) => x !== f.id) : [...a.formats, f.id]; if (!next.length) return toast('Keep at least one format.'); focusId = next.includes(focusId) ? focusId : next[0]; change({ formats: next, formatsAsked: true }, `Formats: ${next.map((x) => FORMATS.find((f2) => f2.id === x).label).join(', ')}`); } }))), 'What to make'),
+      // Multi-select: tick as many as you like, the drafts update once when the menu closes.
+      chip('Format', a.formats.map((id) => FORMATS.find((f) => f.id === id).label).join(', '), (b) => {
+        let next = [...a.formats];
+        menu(b, () => FORMATS.map((f) => ({ check: true, label: f.label, icon: f.icon, active: next.includes(f.id),
+          run: () => {
+            if (next.includes(f.id) && next.length === 1) return toast('Keep at least one format.');
+            next = next.includes(f.id) ? next.filter((x) => x !== f.id) : [...next, f.id];
+          } })), {
+          onClose: () => {
+            if (next.length === a.formats.length && next.every((x) => a.formats.includes(x))) return;
+            next = FORMATS.map((f) => f.id).filter((id) => next.includes(id)); // keep a stable order
+            focusId = next.includes(focusId) ? focusId : next[0];
+            change({ formats: next, formatsAsked: true }, `Formats: ${next.map((x) => FORMATS.find((f2) => f2.id === x).label).join(', ')}`);
+          },
+        });
+      }, 'What to make'),
       chip('Product', m.products[a.product]?.name.replace(/^Amplitude /, ''), (b) => menu(b, Object.entries(m.products).map(([id, p]) => ({ label: p.name, active: a.product === id, run: () => change({ product: id }, `Product: ${p.name}`) }))), a.productSure ? 'Found in your request' : 'A guess: your request didn’t name a product'),
       chip('Audience', AUDIENCE_LABEL[a.persona], (b) => menu(b, Object.keys(m.personas).map((id) => ({ label: AUDIENCE_LABEL[id] ?? m.personas[id].name, active: a.persona === id, run: () => change({ persona: id }, `Audience: ${AUDIENCE_LABEL[id]}`) }))), a.personaSure ? 'Found in your request' : 'A guess'),
       chip('Industry', a.industry ? m.industries[a.industry].name : 'Any', (b) => menu(b, [{ label: 'Any industry', active: !a.industry, run: () => change({ industry: null }, 'Industry: any') },
@@ -566,6 +587,7 @@ export function create(ctx) {
     const key = `state:${d.templateId}`;
     const before = store.get(key);
     store.set(key, structuredClone(d.input));
+    store.set(`state-at:${d.templateId}`, new Date().toISOString());
     store.set('compose:return', { id: session.id, template: d.templateId });
     const tab = ctx.tabForTemplate(d.templateId);
     location.hash = tab?.id ?? d.format.tab;
@@ -630,11 +652,14 @@ export function create(ctx) {
 
   // ---- sidebar: recent briefs ---------------------------------------------
   function drawRecent() {
-    const recent = store.get('compose:recent') ?? [];
-    recentSec.hidden = !recent.length;
+    const all = store.get('compose:recent') ?? [];
+    const recent = all.slice(0, SIDEBAR_BRIEFS);
+    recentSec.hidden = !all.length;
+    const seeAll = h('a', { class: 'side-link side-more', href: '#gallery', onclick: () => store.set('gallery:filters', { ...(store.get('gallery:filters') ?? {}), view: 'mine' }) },
+      icon('grid'), h('span', { class: 'grow', text: all.length > SIDEBAR_BRIEFS ? `All ${all.length} in My assets` : 'See them in My assets' }), icon('chevronRight', { size: 12 }));
     recentList.replaceChildren(...recent.map((r) => h('button', { type: 'button', class: `side-row${session?.id === r.id ? ' is-current' : ''}`, 'aria-current': String(session?.id === r.id), title: r.request, onclick: () => { session = r.session; focusId = session.analysis.formats[0]; slide = 0; store.set('compose:session', session); drawSession(); drawRecent(); } },
       h('span', { class: 'tile' }, icon(FORMATS.find((f) => f.id === r.formats[0])?.icon ?? 'doc')),
-      h('span', { class: 'side-text' }, h('span', { class: 'side-name', text: r.request }), h('span', { class: 'side-sub', text: r.formats.map((id) => FORMATS.find((f) => f.id === id)?.label).join(', ') })))));
+      h('span', { class: 'side-text' }, h('span', { class: 'side-name', text: r.request }), h('span', { class: 'side-sub', text: r.formats.map((id) => FORMATS.find((f) => f.id === id)?.label).join(', ') })))), seeAll);
   }
 
   cleanups.push(registerCommands(() => [

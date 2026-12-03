@@ -39,6 +39,7 @@ const PATHS = {
   palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.6-1-2.8 0-1 .8-1.7 1.8-1.7h2.2a3.7 3.7 0 0 0 3.7-3.8c0-3.9-3.8-7-8.5-7z"/><circle cx="7.8" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7.3" r="1" fill="currentColor"/><circle cx="15" cy="7.8" r="1" fill="currentColor"/>',
   type: '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',
   shield: '<path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.6 7 9 4.1-1.4 7-4.7 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  user: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c.9-3.6 3.9-5.5 7.5-5.5s6.6 1.9 7.5 5.5"/>',
   quote: '<path d="M10 7H6.5a1 1 0 0 0-1 1v3.5a1 1 0 0 0 1 1H9v1a3 3 0 0 1-3 3M18.5 7H15a1 1 0 0 0-1 1v3.5a1 1 0 0 0 1 1h2.5v1a3 3 0 0 1-3 3"/>',
   grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
 };

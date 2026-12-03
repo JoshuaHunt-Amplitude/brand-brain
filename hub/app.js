@@ -23,7 +23,7 @@ import { loadBrand, loadGallery, loadTemplate, renderEnv } from './loader.js';
 import { h } from './form.js';
 import { icon } from './icons.js';
 import { generator } from './generator.js';
-import { gallery } from './gallery.js';
+import { collectWork, gallery } from './gallery.js';
 import { create } from './create.js';
 import { anywhere } from './anywhere.js';
 import { guidelines as guidelinesView, GUIDE } from './guidelines.js';
@@ -218,11 +218,12 @@ async function route() {
     } else if (page === 'gallery') {
       const data = await loadGallery();
       const mine = store.get('gallery:mine') ?? [];
-      const ids = [...new Set([...data.items, ...mine].map((i) => i.template))];
+      const work = collectWork(brand); // drafts from your briefs and what's open in the editor (My assets)
+      const ids = [...new Set([...data.items, ...mine, ...work].map((i) => i.template))];
       const entries = brand.manifest.templates.filter((t) => ids.includes(t.id));
       const templates = Object.fromEntries(await Promise.all(entries.map(async (e) => [e.id, await loadTemplate(e)])));
       if (token !== routeId) return;
-      view = gallery({ brand, env, data, mine, templates, tabFor: tabForTemplate, openCopy, remix });
+      view = gallery({ brand, env, data, mine, work, templates, tabFor: tabForTemplate, openCopy, remix });
     } else if (page === 'guidelines') {
       view = guidelinesView({ brand, channel, tabForTemplate, entryFor: (id) => entryFor(tabForTemplate(id) ?? { template: id }), onSection: (sid) => guideLinks.forEach((a) => a.setAttribute('aria-current', String(a.dataset.guide === sid))) });
     } else if (!entryFor(tab)) {
@@ -251,8 +252,9 @@ function openCopy(item) {
   const key = `state:${item.template.id}`;
   const before = store.get(key);
   store.set(key, structuredClone(item.input));
+  store.set(`state-at:${item.template.id}`, new Date().toISOString());
   location.hash = tab.id;
-  toast(`Opened a copy of “${item.title}” by ${item.person.name}.`, {
+  toast(item.mine ? `Opened “${item.title}” in the editor.` : `Opened a copy of “${item.title}” by ${item.person.name}.`, {
     action: 'Undo',
     onAction: () => { store.set(key, before); if (location.hash.slice(1) === tab.id) route(); },
   });
