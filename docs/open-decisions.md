@@ -43,5 +43,5 @@
 7. Real gallery from the generation log (creator from SSO), then the monthly recap and an admin panel.
    The hub's gallery preview (`hub/gallery.js`) reads `gallery/sample-gallery.json`; point it at the log instead.
 8. Web pages via the CMS (Sanity), as drafts only, with human checkpoints.
-9. The in-chat card (see the hub's "In Claude and ChatGPT" page): add `compose_asset`, `export_asset`, `open_editor` and `find_assets` tools, and a `ui://` card resource linked with `_meta.ui.resourceUri` (MCP Apps; ChatGPT reads the same server).
+9. The in-chat card is built (`server/card.js`; works in Claude Desktop now, ChatGPT once hosted). Still to add: `compose_asset` (request + notes in, drafts out) and `find_assets` (a carousel of gallery cards), and per-slide PNG export.
 10. Swap `hub/composer.js` for a model call that returns the same `{ format, templateId, input, sources }` drafts, so the hub and the chat apps share one writer.

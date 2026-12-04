@@ -1,7 +1,8 @@
 /**
  * "Works where you are": how Brand Brain shows up inside Claude and ChatGPT.
  *
- * A concept page, not a working integration. The chat mockups are neutral
+ * The card itself is built (server/card.js) and works in Claude Desktop; this
+ * page shows the whole idea, including tools that aren't built yet. The chat mockups are neutral
  * frames (no host logos); the asset card inside them is real: it's composed
  * and rendered by the same composer, engine and templates as the Create view.
  * The card follows the MCP Apps design guidance: one asset, at most two
@@ -20,11 +21,11 @@ const NOTES = `- Digital account applications are up this year, but completion i
 /** Tools the MCP server offers: today's, plus the ones this design adds. */
 const TOOLS = [
   ['compose_asset', 'Request + context in, drafts + questions out. The front door for chat.', 'Inline card, or a carousel for kits', 'new'],
-  ['generate_one_pager, generate_deck, …', 'Fill one template’s slots directly (one tool per template).', 'Inline card', 'today'],
+  ['generate_one_pager, generate_deck, …', 'Fill one template’s slots directly (one tool per template).', 'Inline card: Open and Export PDF', 'today'],
   ['check_copy', 'Brand-check any text: banned phrases, claims, case, length.', 'Inline checklist', 'today'],
   ['get_copy_brief · get_messaging · get_brand_guidelines', 'Give the model the rules and approved messaging before it writes.', 'None (model context)', 'today'],
-  ['export_asset', 'Render to PDF, PNG or HTML and return a file the host can deliver.', 'None: Slack, Drive or email connectors deliver it', 'new'],
-  ['open_editor', 'Called by the card’s Open button only (hidden from the model).', 'Fullscreen editor', 'new'],
+  ['view_asset · save_asset_edits', 'Called by the card only (hidden from the model): load the editable asset, save edits as a new version and tell the model what changed.', 'Fullscreen editor', 'today'],
+  ['export_asset', 'The PDF, downloaded through the chat app. Card only for now; PNG and handing files to Slack or Drive come next.', 'A download', 'today'],
   ['find_assets', 'Search the gallery: “decks Priya made for banks”.', 'Carousel, 3 to 8 cards', 'new'],
   ['request_brand_review', 'Send a gated asset to the brand team.', 'Inline status', 'today'],
 ];
@@ -153,25 +154,24 @@ export function anywhere(ctx) {
       h('div', { class: 'aw-sec-head' }, h('p', { class: 'aw-k', text: '03' }), h('h2', { text: 'Rules for the in-chat card' }), h('p', { class: 'muted', text: 'From the Claude and OpenAI app design guidelines, applied to brand assets.' })),
       h('div', { class: 'aw-rules' }, RULES.map(([t, d], i) => h('div', { class: 'aw-rule' }, h('span', { class: 'aw-rule-n', text: String(i + 1).padStart(2, '0') }), h('strong', { text: t }), h('p', { class: 'muted', text: d }))))),
     h('section', { class: 'aw-sec' },
-      h('div', { class: 'aw-sec-head' }, h('p', { class: 'aw-k', text: '04' }), h('h2', { text: 'What the server needs' }), h('p', { class: 'muted', text: 'Today’s tools stay. Four new ones make it chat-first.' })),
+      h('div', { class: 'aw-sec-head' }, h('p', { class: 'aw-k', text: '04' }), h('h2', { text: 'What the server needs' }), h('p', { class: 'muted', text: 'The card and the tools behind it are built and work in Claude Desktop. Two more make it chat-first.' })),
       h('div', { class: 'table-wrap' }, h('table', { class: 'aw-table' },
         h('thead', {}, h('tr', {}, h('th', { text: 'Tool' }), h('th', { text: 'What it does' }), h('th', { text: 'What shows in the chat' }), h('th', { text: '' }))),
         h('tbody', {}, TOOLS.map(([name, what, ui, when]) => h('tr', {}, h('td', { class: 'mono', text: name }), h('td', { text: what }), h('td', { class: 'muted', text: ui }),
           h('td', {}, h('span', { class: `chip ${when === 'today' ? 'is-ok' : ''}` }, h('span', { class: 'dot' }), when === 'today' ? 'Built' : 'New'))))))),
-      h('pre', { class: 'aw-code' }, h('code', { text: `// One card for both hosts (MCP Apps, which Claude and ChatGPT support)
-server.registerResource('asset-card', 'ui://brand-brain/asset-card', {
-  mimeType: 'text/html;profile=mcp-app',          // the card's HTML, JS and CSS
-});
-server.registerTool('compose_asset', {
-  _meta: {
-    ui: { resourceUri: 'ui://brand-brain/asset-card' },
-    'openai/outputTemplate': 'ui://brand-brain/asset-card', // ChatGPT alias
-    'openai/toolInvocation/invoking': 'Drafting from approved messaging…',
-  },
-}, handler);
+      h('pre', { class: 'aw-code' }, h('code', { text: `// server/card.js: one card for both hosts (MCP Apps, which Claude and ChatGPT support)
+registerAppResource(server, 'Brand Brain asset card', 'ui://brand-brain/asset-card', {
+  _meta: { ui: { csp: { resourceDomains: ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'] } } },
+}, readCard);                                    // one HTML page, the MCP Apps library inlined
+server.registerTool('generate_deck', {
+  _meta: { ui: { resourceUri: 'ui://brand-brain/asset-card' } },
+}, handler);                                     // its result carries { asset } for the card
+server.registerTool('save_asset_edits', {
+  _meta: { ui: { visibility: ['app'] } },       // the card can call it; the model can't see it
+}, saveEdits);
 // The card talks to the host over postMessage (JSON-RPC): it reads the tool
-// result, asks for fullscreen on Open, and reports edits back with
-// ui/update-model-context so the next request starts from the edited copy.` }))),
+// result, asks for fullscreen on Open, downloads the PDF, and reports edits
+// with ui/update-model-context so the next request starts from the edited copy.` }))),
     h('section', { class: 'aw-sec aw-try' },
       h('div', {}, h('h2', { text: 'Try the third door' }), h('p', { class: 'muted', text: 'Create on this site runs the same flow with a rule-based stand-in for the model.' })),
       h('a', { class: 'btn is-primary', href: '#create' }, icon('sparkles', { size: 14 }), h('span', { text: 'Open Create' })))));

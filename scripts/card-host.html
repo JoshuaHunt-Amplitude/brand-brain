@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card preview · Brand Brain</title>
+<style>
+  /* A neutral stand-in for a chat app: no host logos, just enough chrome to see the card in context. */
+  :root {
+    color-scheme: light;
+    --bg: #f7f7f5; --panel: #ffffff; --fg: #1c1c1a; --fg-2: #5c5c57; --fg-3: #8a8a84;
+    --line: rgb(0 0 0 / 0.12); --line-2: rgb(0 0 0 / 0.07); --bubble: #ecebe7;
+    font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #1b1b1a; --panel: #242423; --fg: #f2f2ee; --fg-2: #b5b5ad; --fg-3: #85857e;
+    --line: rgb(255 255 255 / 0.14); --line-2: rgb(255 255 255 / 0.08); --bubble: #2f2f2d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); }
+  button { font: inherit; color: inherit; }
+  .top { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 20px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line-2); }
+  .top h1 { margin: 0 12px 0 0; font-size: 14px; font-weight: 600; }
+  .top .muted { color: var(--fg-3); font-size: 12px; margin-right: auto; }
+  .chip { appearance: none; border: 0; cursor: pointer; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; }
+  .chip:hover { background: var(--bubble); }
+  .chip[disabled] { opacity: 0.5; cursor: progress; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; max-width: 1180px; margin: 0 auto; padding: 24px 20px 80px; }
+  @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  .thread { display: grid; gap: 22px; align-content: start; max-width: 720px; width: 100%; margin: 0 auto; }
+  .empty { color: var(--fg-3); text-align: center; padding: 64px 0; }
+  .user { justify-self: end; max-width: 80%; padding: 10px 14px; border-radius: 16px; background: var(--bubble); }
+  .ai { display: grid; gap: 10px; }
+  .used { display: inline-flex; align-items: center; gap: 8px; color: var(--fg-3); font-size: 12px; }
+  .used i { width: 6px; height: 6px; border-radius: 50%; background: var(--fg-3); }
+  .app-frame { width: 100%; }
+  .app-frame iframe { display: block; width: 100%; height: 260px; border: 0; background: transparent; transition: height 200ms ease; }
+  .app-frame.is-full { position: fixed; inset: 0; z-index: 50; background: var(--panel); display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  .app-frame.is-full iframe { height: 100%; transition: none; }
+  .full-bar { display: none; align-items: center; justify-content: space-between; padding: 8px 14px; font-size: 12px; color: var(--fg-3); border-bottom: 1px solid var(--line-2); }
+  .app-frame.is-full .full-bar { display: flex; }
+  .model { align-self: start; position: sticky; top: 76px; max-height: calc(100vh - 100px); overflow: auto; padding: 16px; border-radius: 14px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+  .model h2 { margin: 0 0 4px; font-size: 13px; }
+  .model > p { margin: 0 0 12px; color: var(--fg-3); font-size: 12px; }
+  .log { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .log li { font-size: 12px; }
+  .log b { display: block; margin-bottom: 4px; font-weight: 600; }
+  .log pre { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--bg); white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow: auto; font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--fg-2); }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Card preview</h1>
+  <span class="muted">A stand-in for Claude or ChatGPT. Try the card here, then in the real app.</span>
+  <span id="examples"></span>
+  <button class="chip" id="theme" type="button">Dark</button>
+</header>
+<div class="layout">
+  <main class="thread" id="thread"><p class="empty">Pick an example above. The chat app would run the same tool when you ask for one.</p></main>
+  <aside class="model" aria-label="What the model sees">
+    <h2>What the model sees</h2>
+    <p>Tool results, and the notes the card sends after you save edits.</p>
+    <ul class="log" id="log"></ul>
+  </aside>
+</div>
+<script>
+'use strict';
+const thread = document.getElementById('thread');
+const logEl = document.getElementById('log');
+let theme = 'light';
+
+// Host styles sent to the card (MCP Apps style variables): neutral, like an unbranded chat app.
+const VARS = {
+  light: { '--color-background-primary': '#ffffff', '--color-background-secondary': '#f4f4f1', '--color-background-tertiary': '#ebebe7', '--color-background-inverse': '#1c1c1a',
+    '--color-text-primary': '#1c1c1a', '--color-text-secondary': '#5c5c57', '--color-text-tertiary': '#8a8a84', '--color-text-inverse': '#ffffff',
+    '--color-border-primary': 'rgb(0 0 0 / 0.14)', '--color-border-secondary': 'rgb(0 0 0 / 0.08)',
+    '--font-sans': 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif', '--border-radius-md': '8px', '--border-radius-lg': '14px' },
+  dark: { '--color-background-primary': '#242423', '--color-background-secondary': '#1b1b1a', '--color-background-tertiary': '#30302e', '--color-background-inverse': '#f2f2ee',
+    '--color-text-primary': '#f2f2ee', '--color-text-secondary': '#b5b5ad', '--color-text-tertiary': '#85857e', '--color-text-inverse': '#1b1b1a',
+    '--color-border-primary': 'rgb(255 255 255 / 0.14)', '--color-border-secondary': 'rgb(255 255 255 / 0.08)',
+    '--font-sans': 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif', '--border-radius-md': '8px', '--border-radius-lg': '14px' },
+};
+const cards = new Set();
+
+function log(title, text) {
+  const li = document.createElement('li');
+  const b = document.createElement('b'); b.textContent = title;
+  const pre = document.createElement('pre'); pre.textContent = text;
+  li.append(b, pre);
+  logEl.prepend(li);
+}
+const api = (path, init) => fetch(path, init).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; });
+const call = (name, args) => api('/api/call', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, arguments: args }) });
+
+/** The sandbox a real host would apply, from the resource's declared domains. */
+function withCsp(html, meta) {
+  const csp = (meta && meta.ui && meta.ui.csp) || {};
+  const res = (csp.resourceDomains || []).join(' ');
+  const policy = ["default-src 'none'", `script-src 'unsafe-inline' ${res}`, `style-src 'unsafe-inline' ${res}`, `font-src data: ${res}`,
+    `img-src data: blob: ${res}`, `media-src data: blob: ${res}`, `connect-src ${(csp.connectDomains || []).join(' ') || "'none'"}`, `frame-src ${(csp.frameDomains || []).join(' ') || "'none'"}`].join('; ');
+  return html.replace('<head>', `<head><meta http-equiv="Content-Security-Policy" content="${policy}">`);
+}
+
+/** One card in the thread: a sandboxed frame and the host side of the MCP Apps protocol. */
+function mountCard(where, tool, args, resultPromise, resource) {
+  const wrap = document.createElement('div');
+  wrap.className = 'app-frame';
+  const bar = document.createElement('div');
+  bar.className = 'full-bar';
+  bar.innerHTML = '<span>Full screen · the chat input would sit below</span><span>Esc to close</span>';
+  const iframe = document.createElement('iframe');
+  iframe.title = 'Brand Brain';
+  iframe.setAttribute('sandbox', 'allow-scripts allow-downloads allow-popups'); // no same-origin: like a host's separate origin
+  iframe.srcdoc = withCsp(resource.text, resource._meta);
+  wrap.append(bar, iframe);
+  where.append(wrap);
+
+  let mode = 'inline';
+  let inlineHeight = '';
+  const send = (msg) => iframe.contentWindow && iframe.contentWindow.postMessage({ jsonrpc: '2.0', ...msg }, '*');
+  const context = () => ({
+    theme, displayMode: mode, availableDisplayModes: ['inline', 'fullscreen'],
+    containerDimensions: mode === 'fullscreen' ? { width: innerWidth, height: innerHeight } : { width: wrap.clientWidth, maxHeight: 4000 },
+    platform: 'desktop', locale: navigator.language, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    styles: { variables: VARS[theme] }, toolInfo: { tool },
+  });
+  const card = {
+    setTheme() { send({ method: 'ui/notifications/host-context-changed', params: { theme, styles: { variables: VARS[theme] } } }); },
+    setMode(next) {
+      mode = next;
+      wrap.classList.toggle('is-full', mode === 'fullscreen');
+      iframe.style.height = mode === 'fullscreen' ? '' : inlineHeight;
+      document.body.style.overflow = mode === 'fullscreen' ? 'hidden' : '';
+      send({ method: 'ui/notifications/host-context-changed', params: { displayMode: mode, containerDimensions: context().containerDimensions } });
+    },
+    get mode() { return mode; },
+  };
+  cards.add(card);
+
+  const requests = {
+    'ui/initialize': (p) => ({
+      protocolVersion: p.protocolVersion,
+      hostInfo: { name: 'brand-brain-card-preview', version: '1.0.0' },
+      hostCapabilities: { openLinks: {}, downloadFile: {}, serverTools: {}, serverResources: {}, logging: {}, updateModelContext: { text: {} }, message: { text: {} } },
+      hostContext: context(),
+    }),
+    'tools/call': async (p) => {
+      const { tool: t, result } = await call(p.name, p.arguments);
+      const visible = (t._meta && t._meta.ui && t._meta.ui.visibility) || ['model', 'app'];
+      if (!visible.includes('app')) throw new Error(`${p.name} isn't callable from the card.`);
+      log(`Card called ${p.name}`, (result.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n') || '(no text)');
+      return result;
+    },
+    'resources/read': (p) => api(`/api/resource?uri=${encodeURIComponent(p.uri)}`).then((c) => ({ contents: [c] })),
+    'ui/request-display-mode': (p) => { card.setMode(p.mode === 'fullscreen' ? 'fullscreen' : 'inline'); return { mode }; },
+    'ui/update-model-context': (p) => { log('Card updated the model context', (p.content || []).map((c) => c.text).join('\n')); return {}; },
+    'ui/message': (p) => { log('Card sent a message', JSON.stringify(p.content)); return {}; },
+    'ui/open-link': (p) => { window.open(p.url, '_blank', 'noopener'); return {}; },
+    'ui/download-file': (p) => {
+      for (const c of p.contents || []) {
+        if (c.type !== 'resource') continue;
+        const r = c.resource;
+        const bytes = r.blob ? Uint8Array.from(atob(r.blob), (ch) => ch.charCodeAt(0)) : new TextEncoder().encode(r.text || '');
+        const name = decodeURIComponent(r.uri.split('/').pop());
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([bytes], { type: r.mimeType }));
+        a.download = name;
+        a.click();
+        log('Card downloaded a file', `${name} · ${Math.round(bytes.length / 1024)} KB · ${r.mimeType}`);
+      }
+      return {};
+    },
+    ping: () => ({}),
+  };
+
+  window.addEventListener('message', async (e) => {
+    if (e.source !== iframe.contentWindow) return;
+    const msg = e.data;
+    if (!msg || msg.jsonrpc !== '2.0' || !msg.method) return;
+    if (msg.id !== undefined) {
+      const handler = requests[msg.method];
+      if (!handler) return send({ id: msg.id, error: { code: -32601, message: `Not supported here: ${msg.method}` } });
+      try { send({ id: msg.id, result: await handler(msg.params || {}) }); }
+      catch (err) { send({ id: msg.id, error: { code: -32000, message: err.message } }); }
+      return;
+    }
+    if (msg.method === 'ui/notifications/initialized') {
+      send({ method: 'ui/notifications/tool-input', params: { arguments: args } });
+      resultPromise.then((result) => send({ method: 'ui/notifications/tool-result', params: result }));
+    } else if (msg.method === 'ui/notifications/size-changed' && mode === 'inline' && msg.params.height) {
+      inlineHeight = `${Math.ceil(msg.params.height)}px`;
+      iframe.style.height = inlineHeight;
+    } else if (msg.method === 'notifications/message') {
+      console.log('[card]', msg.params);
+    }
+  });
+}
+
+async function run(example) {
+  const buttons = document.querySelectorAll('#examples .chip');
+  buttons.forEach((b) => { b.disabled = true; });
+  document.querySelector('.empty')?.remove();
+  const user = document.createElement('div');
+  user.className = 'user';
+  user.textContent = example.prompt;
+  const ai = document.createElement('div');
+  ai.className = 'ai';
+  ai.innerHTML = `<span class="used"><i></i>Used Brand Brain: ${example.tool}</span>`;
+  thread.append(user, ai);
+  ai.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Like a chat app: start the tool, and show the card (with the tool's input) while it runs.
+  const result = call(example.tool, example.args).then((r) => r.result);
+  const [tools, resource] = await Promise.all([api('/api/tools'), api(`/api/resource?uri=${encodeURIComponent('ui://brand-brain/asset-card')}`)]);
+  const tool = tools.find((t) => t.name === example.tool) || { name: example.tool };
+  mountCard(ai, tool, example.args, result, resource);
+  result.then((r) => log(`Result of ${example.tool}`, (r.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n')))
+    .catch((err) => log('Tool failed', err.message))
+    .finally(() => buttons.forEach((b) => { b.disabled = false; }));
+}
+
+api('/api/examples').then((list) => {
+  const host = document.getElementById('examples');
+  list.forEach((ex) => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.type = 'button';
+    b.textContent = ex.label;
+    b.onclick = () => run(ex);
+    host.append(b, ' ');
+  });
+});
+document.getElementById('theme').onclick = (e) => {
+  theme = theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
+  e.target.textContent = theme === 'light' ? 'Dark' : 'Light';
+  cards.forEach((c) => c.setTheme());
+};
+addEventListener('keydown', (e) => { if (e.key === 'Escape') cards.forEach((c) => { if (c.mode === 'fullscreen') c.setMode('inline'); }); });
+</script>
+</body>
+</html>

@@ -48,3 +48,28 @@ test('generate rejects copy that breaks the limits, with fixable errors', async 
   assert.match(textOf(result), /NOT GENERATED/);
   assert.match(textOf(result), /headline is too long/);
 });
+
+test('generate tools show the in-chat card; the card’s own tools are hidden from the model', async () => {
+  const tools = (await client.listTools()).tools;
+  const byName = Object.fromEntries(tools.map((t) => [t.name, t]));
+  for (const name of ['generate_one_pager', 'generate_deck']) {
+    assert.equal(byName[name]._meta?.ui?.resourceUri, 'ui://brand-brain/asset-card', `${name} should link to the card`);
+  }
+  for (const name of ['view_asset', 'save_asset_edits', 'export_asset']) {
+    assert.deepEqual(byName[name]?._meta?.ui?.visibility, ['app'], `${name} should be callable by the card only`);
+  }
+});
+
+test('the card is one self-contained MCP App page', async () => {
+  const { contents: [card] } = await client.readResource({ uri: 'ui://brand-brain/asset-card' });
+  assert.equal(card.mimeType, 'text/html;profile=mcp-app');
+  assert.match(card.text, /window\.McpApps=\{/, 'the MCP Apps library is inlined as a global');
+  assert.doesNotMatch(card.text, /<script[^>]+src=/, 'no external scripts: the chat app’s sandbox would block them');
+  assert.deepEqual(card._meta.ui.csp.resourceDomains, ['https://fonts.googleapis.com', 'https://fonts.gstatic.com']);
+});
+
+test('card tools only open assets in output/', async () => {
+  const result = await client.callTool({ name: 'view_asset', arguments: { id: '../package' } });
+  assert.equal(result.isError, true);
+  assert.match(textOf(result), /isn’t valid/);
+});

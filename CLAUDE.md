@@ -32,6 +32,13 @@ readable and commented, and explain what you changed in plain language.
 - Writing rules the checker uses: `brand/guidelines/writing-rules.json`
 - Review gates, help channel, connectors: `config/brand-brain.config.json`
 - MCP tools: `server/index.js` (generate tools are created from each schema)
+- In-chat card (an MCP App, shown by Claude and ChatGPT for generate results):
+  `server/card.js` (the card resource and its three card-only tools),
+  `server/card/card.css` + `card.js` (its look and behaviour, plain browser
+  code: no imports, no `</script>`), `server/assets.js` (view, save edits as a
+  new version, export). The card frame uses the chat app's styles; only the
+  asset inside it is on-brand. Preview it with `npm run card`
+  (`scripts/card-host.js`, port 4401).
 - Pipeline: `server/generate.js` (validate → check → gates → render → Chrome)
 - Hub: `hub/app.js` (shell, routing, themes), `hub/create.js` (Create: the
   prompt box, thread, drafts pane, Send to), `hub/composer.js` (the rule-based

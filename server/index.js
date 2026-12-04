@@ -13,6 +13,10 @@
  *   check_copy                 brand-check copy without rendering
  *   request_brand_review       a ready-to-post review request
  *
+ * In chat apps that support MCP Apps (Claude, ChatGPT), generate_* results
+ * also show the in-chat card: the asset, Open (full-screen editor) and
+ * Export PDF. The card has three tools of its own; see card.js.
+ *
  * New template folder → new generate_* tool after the chat app restarts the server.
  */
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -21,6 +25,8 @@ import { z } from 'zod';
 import { loadBrand, loadTemplate, loadTemplates } from './load.js';
 import { evaluate, generate, outOfScopeMessage } from './generate.js';
 import { formatResult, formatValidationFailure } from './format.js';
+import { cardToolMeta, registerCard } from './card.js';
+import { remember } from './assets.js';
 import { toolInputShape } from './zod-from-schema.js';
 import { buildCopyBrief } from '../core/brief.js';
 import { allProofPoints, lookupMessaging } from '../core/messaging.js';
@@ -41,6 +47,7 @@ const server = new McpServer(
       '3. Write each slot separately, within its limits, using only approved messaging, proof points and images. Never invent statistics, customers or quotes.',
       '4. Call the generate_* tool. If it returns errors, rewrite exactly the named slots and call again.',
       '5. Share the preview link and any review-gate message with the user. Offer to fix brand-check issues.',
+      '   If the chat shows the Brand Brain card, the user can open it full screen to edit and export the PDF from it; don\'t repeat what the card already shows.',
       'Never write HTML, CSS or layout yourself for branded assets: the brand team owns layout; you only fill text slots.',
     ].join('\n'),
   },
@@ -177,15 +184,17 @@ for (const template of (await loadTemplates()).filter((t) => t.schema.status ===
     title: schema.tool.title ?? `Generate ${schema.name}`,
     description: schema.tool.description,
     inputSchema: toolInputShape(schema),
+    _meta: cardToolMeta,
   }, (input) => safely(async () => {
     const out = await generate(template.id, input);
     if (!out.ok && out.stage === 'scope') return text(out.message);
     if (!out.ok) return fail(formatValidationFailure(out));
     const content = [{ type: 'text', text: formatResult(out) }];
     if (out.preview) content.push({ type: 'image', data: out.preview.toString('base64'), mimeType: 'image/jpeg' });
-    return { content };
+    return { content, structuredContent: { asset: remember(out) } };
   }));
 }
+registerCard(server);
 
 // ---------------------------------------------------------------------------
 server.registerTool('check_copy', {

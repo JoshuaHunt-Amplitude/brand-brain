@@ -8,6 +8,7 @@
  * If validation finds errors, nothing is rendered: the errors go back to the
  * AI, which rewrites the named slots and tries again.
  */
+import { existsSync } from 'node:fs';
 import { appendFile, mkdir, writeFile } from 'node:fs/promises';
 import { userInfo } from 'node:os';
 import { join } from 'node:path';
@@ -67,9 +68,10 @@ export async function evaluate(template, input, brand) {
 /**
  * @param {string} templateId
  * @param {object} input   { purpose, target_domain?, product?, persona?, industry?, slots } or { purpose, deck, slides }
- * @param {object} [opts]  { pdf = true, screenshot = true, outDir }
+ * @param {object} [opts]  { pdf = true, screenshot = true, outDir, lineage }
+ *   lineage: { version, parent } when this is an edited version of an earlier asset (the in-chat card)
  */
-export async function generate(templateId, input, { pdf = true, screenshot = true, outDir } = {}) {
+export async function generate(templateId, input, { pdf = true, screenshot = true, outDir, lineage } = {}) {
   const brand = await loadBrand();
   const { config } = brand;
   const template = await loadTemplate(templateId);
@@ -95,7 +97,11 @@ export async function generate(templateId, input, { pdf = true, screenshot = tru
   // 5. Render.
   const isDeck = schema.kind === 'deck';
   const label = isDeck ? result.validated.deck.title : result.validated.slots.target_name;
-  const fileBase = `${templateId}-${slugify(label)}-${stamp()}`;
+  const dir = outDir ?? p(config.outputDir ?? 'output');
+  // Names are stamped to the second; two in the same second (an edit saved right away) get -2, -3…
+  const stem = `${templateId}-${slugify(label)}-${stamp()}`;
+  let fileBase = stem;
+  for (let n = 2; existsSync(join(dir, `${fileBase}.json`)); n++) fileBase = `${stem}-${n}`;
   const meta = {
     title: label,
     mode: 'standalone',
@@ -106,17 +112,13 @@ export async function generate(templateId, input, { pdf = true, screenshot = tru
     gate: result.gate,
     check: { score: result.check.score, pass: result.check.pass, issues: result.check.issues },
   };
-  const env = renderEnv(brand);
-  const html = isDeck
-    ? renderDeck({ template, deck: result.validated.deck, slides: result.validated.slides, meta, env })
-    : renderDocument({ template, slots: result.validated.slots, meta, env });
+  const html = renderHtml(template, result, meta, renderEnv(brand));
 
-  const dir = outDir ?? p(config.outputDir ?? 'output');
   await mkdir(dir, { recursive: true });
   const htmlPath = join(dir, `${fileBase}.html`);
   const inputPath = join(dir, `${fileBase}.json`);
   await writeFile(htmlPath, html);
-  await writeFile(inputPath, JSON.stringify({ template: templateId, input: { ...input, slots: stripImages(input.slots) } }, null, 2));
+  await writeFile(inputPath, JSON.stringify({ template: templateId, ...lineage, input: { ...input, slots: stripImages(input.slots) } }, null, 2));
 
   // 6. Chrome: fit check, PDF (unless blocked), preview image.
   let exported = { fit: null, pdfPath: null, preview: null };
@@ -137,6 +139,9 @@ export async function generate(templateId, input, { pdf = true, screenshot = tru
 
   const out = {
     ok: true,
+    id: fileBase,
+    templateId,
+    input, // after the template hook (e.g. with the fetched logo), so it can be re-rendered as-is
     template: schema,
     label,
     files: { html: htmlPath, pdf: exported.pdfPath, input: inputPath },
@@ -152,6 +157,33 @@ export async function generate(templateId, input, { pdf = true, screenshot = tru
   };
   await logGeneration(dir, templateId, input, out);
   return out;
+}
+
+function renderHtml(template, result, meta, env) {
+  return template.schema.kind === 'deck'
+    ? renderDeck({ template, deck: result.validated.deck, slides: result.validated.slides, meta, env })
+    : renderDocument({ template, slots: result.validated.slots, meta, env });
+}
+
+/**
+ * Render an already-generated asset again, without saving files or opening
+ * Chrome. The in-chat card uses it: mode "hub" gives the editable preview
+ * (edits are posted to the page around it), with no toolbar.
+ */
+export async function renderView(templateId, input, { mode = 'hub', title } = {}) {
+  const brand = await loadBrand();
+  const template = await loadTemplate(templateId);
+  if (!template) throw new Error(`Unknown template "${templateId}".`);
+  const result = await evaluate(template, input, brand);
+  const meta = {
+    title: title ?? (template.schema.kind === 'deck' ? result.validated.deck?.title : result.validated.slots?.target_name) ?? template.schema.name,
+    mode,
+    channel: brand.config.brandHelpChannel,
+    purpose: input.purpose ?? '',
+    gate: result.gate,
+    check: { score: result.check.score, pass: result.check.pass, issues: result.check.issues },
+  };
+  return { html: renderHtml(template, result, meta, renderEnv(brand)), result, template };
 }
 
 /** Don't store uploaded image data in the saved input. */

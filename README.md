@@ -78,6 +78,7 @@ Easiest of all: ask an AI coding agent (Claude Code, Cursor) to make the change,
 |---|---|
 | `npm run dev` | Hub + live-reload preview at http://localhost:4400 |
 | `npm run connect` | Prints connection settings for Claude Desktop, Claude Code and Cursor |
+| `npm run card` | Preview the in-chat card at http://localhost:4401, without restarting Claude |
 | `npm run demo` | Generates the sample one-pager and deck into `output/` (`npm run demo -- all` for every sample) |
 | `npm run build` | Regenerates `brand/tokens.css`, `templates/index.json` and placeholder images |
 | `npm test` | Engine, template-contract and MCP tests |
@@ -119,12 +120,12 @@ The flow for every asset: **brief → AI writes slots → validate → brand che
 
 ## In this version vs later
 
-**Built:** local MCP server, one-pager and deck tools, copy brief, messaging (local file), brand checker, density coaching, review gates (watermark + export block), fit/overflow handling, inline editing, PDF export, hub with guidelines, visual regression tests, local generation log.
+**Built:** local MCP server, one-pager and deck tools, the in-chat card (an MCP App: the asset in the chat, full-screen editing, versions, PDF download), copy brief, messaging (local file), brand checker, density coaching, review gates (watermark + export block), fit/overflow handling, inline editing, PDF export, hub with guidelines, visual regression tests, local generation log.
 
 **Preview (in the hub only):** social card, ad set (five sizes), flyer and landing page draft templates, marked `"status": "preview"`. You can try them in the hub, but the MCP server doesn't offer them to chat apps until the brand team approves them and the status changes to `"available"`. Also:
 
 - **Create, prompt first.** A brief box that takes notes, transcripts and files, writes every format you ask for at once, shows its assumptions as chips you can change, asks before using an unapproved number, and keeps versions. The writer is rule-based (`hub/composer.js`), a stand-in for a model: it only uses approved messaging and the user's own words. "Send to" copies an instruction for Claude rather than sending anything.
-- **In Claude and ChatGPT** (`#anywhere`): the plan for the same brain as an in-chat card (an MCP App), with the tools it needs.
+- **In Claude and ChatGPT** (`#anywhere`): how the same brain works in the chat. The card is built and works in Claude Desktop today; ChatGPT needs the hosted server.
 - **Gallery**: a showcase (brand team picks, fresh, most remixed), collections (kits per account or campaign, plus smart collections), a filterable library, and My assets (every draft from your briefs, what you're editing and what you saved, grouped by brief). Remix starts a new brief from any asset or kit. Sample data, plus what you make in this browser.
 - **Guidelines**: Ask the brand, Check my copy, do/don't pairs, live contrast checks, logo misuse, and a copyable brief for any AI tool.
 - **Three interface themes**: Studio (default), Paper and Grid. Pick one from the palette button, or link to `?theme=paper` / `?theme=grid`.

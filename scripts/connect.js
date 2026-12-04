@@ -23,6 +23,8 @@ Claude Desktop
 ${json}
 
 3. Quit Claude Desktop completely (⌘Q) and reopen it.
+4. Ask for a one-pager or a deck: the Brand Brain card shows in the chat.
+   (npm run card previews the card without restarting Claude.)
 
 Claude Code (terminal)
 ----------------------
@@ -36,6 +38,8 @@ Cursor → Settings → MCP → Add new global MCP server, then paste the same
 ChatGPT
 -------
 ChatGPT connects to MCP servers over the internet (HTTPS), not to programs on
-your laptop, so it needs the hosted version (planned). Until then, use the hub:
+your laptop, so it needs the hosted version (planned: AWS, GCP or Azure,
+through IT). The card already follows the MCP Apps standard ChatGPT uses.
+Until then, use the hub:
 Copy AI brief → paste into ChatGPT → paste its JSON back with Import JSON.
 `);

@@ -62,6 +62,32 @@
     try { d.contentEditable = 'plaintext-only'; return d.contentEditable === 'plaintext-only'; } catch (e) { return false; }
   })();
 
+  // ---------- screen-size editing UI ----------
+  // The hub shows drafts shrunk to fit (a 1920px slide at about half size), and
+  // everything drawn inside the draft shrinks with it. --bb-k undoes that for the
+  // editing UI (the counter, the Replace button) so it reads at the same size as
+  // the hub around it, whatever the zoom. Standalone files aren't scaled: k = 1.
+  var uiK = 1;
+  var hostScale = null; // reported by a parent we can't read directly (the chat card)
+  function syncScale() {
+    var s = hostScale || 1;
+    if (!hostScale) {
+      try {
+        var frame = window.frameElement;
+        if (frame && frame.offsetWidth) s = frame.getBoundingClientRect().width / frame.offsetWidth;
+      } catch (e) { /* a parent page we can't read: leave it at 1 */ }
+    }
+    var k = s > 0 ? Math.max(0.25, Math.min(6, 1 / s)) : 1;
+    if (Math.abs(k - uiK) > 0.005) {
+      uiK = k;
+      root.style.setProperty('--bb-k', k.toFixed(3));
+    }
+    return uiK;
+  }
+  document.addEventListener('pointerover', function (e) {
+    if (editing && e.target.closest && e.target.closest('[data-slot-image]')) syncScale();
+  });
+
   // ---------- live counter ----------
   var bubble = document.body.appendChild(el('div', { class: 'bb-counter', 'aria-live': 'polite' }));
   bubble.hidden = true;
@@ -85,10 +111,16 @@
     if (m.under) parts.push('too short');
     bubble.textContent = parts.join(' · ');
     bubble.className = 'bb-counter' + (m.over ? ' is-over' : m.under ? ' is-under' : '');
-    var r = node.getBoundingClientRect();
-    bubble.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 260)) + 'px';
-    bubble.style.top = (r.top > 40 ? r.top - 26 : r.bottom + 6) + 'px';
+    var k = syncScale();
     bubble.hidden = false;
+    // Place it just above the text (below if there's no room), measured after
+    // --bb-k has sized it, so the gap and the edge margin stay the same on screen.
+    var r = node.getBoundingClientRect();
+    var gap = 6 * k;
+    var edge = 8 * k;
+    var above = r.top - gap - bubble.offsetHeight;
+    bubble.style.left = Math.max(edge, Math.min(r.left, window.innerWidth - bubble.offsetWidth - edge)) + 'px';
+    bubble.style.top = (above > edge ? above : r.bottom + gap) + 'px';
   }
 
   // ---------- editing on/off ----------
@@ -116,6 +148,15 @@
     if (!on) bubble.hidden = true;
     if (editBtn) editBtn.setAttribute('aria-pressed', String(on));
   }
+
+  // The page around the preview (the hub, the in-chat card) can switch editing
+  // on or off and report how much it has scaled the preview.
+  window.addEventListener('message', function (e) {
+    var data = e.data;
+    if (!data || data.source !== 'brand-brain-hub' || e.source !== window.parent) return;
+    if (data.type === 'editing') setEditing(!!data.on);
+    else if (data.type === 'scale' && data.value > 0) { hostScale = data.value; syncScale(); }
+  });
 
   var fitTimer;
   function refit() {
@@ -211,6 +252,8 @@
       .forEach(function (n) { n.parentNode.removeChild(n); });
     clone.querySelectorAll('[contenteditable]').forEach(function (n) { n.removeAttribute('contenteditable'); n.removeAttribute('spellcheck'); });
     clone.classList.remove('bb-editing');
+    clone.style.removeProperty('--bb-k');
+    if (!clone.getAttribute('style')) clone.removeAttribute('style');
     var blob = new Blob(['<!doctype html>\n' + clone.outerHTML], { type: 'text/html' });
     var a = el('a', { href: URL.createObjectURL(blob), download: (meta.fileBase || 'brand-asset') + '-edited.html' });
     document.body.appendChild(a);
